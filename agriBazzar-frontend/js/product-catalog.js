@@ -4,6 +4,44 @@ document.addEventListener('DOMContentLoaded', () => {
   const status = document.getElementById('catalog-status');
   const apiBase = (window.AGRIGRO_API_BASE_URL || 'http://localhost:8083').replace(/\/$/, '');
   let products = [];
+  const cartStatus = document.getElementById('catalog-cart-status');
+  const cartLink = document.getElementById('catalog-cart-link');
+  const authenticated = () => Boolean(localStorage.getItem('jwt') && /^\d+$/.test(localStorage.getItem('userId') || ''));
+  if (cartLink) cartLink.hidden = !authenticated();
+  const announce = message => { if (cartStatus) cartStatus.textContent = message; };
+
+  const addProductToCart = async (item, button) => {
+    if (!authenticated()) {
+      announce('Please sign in before adding products to your cart.');
+      window.location.href = 'login.html';
+      return;
+    }
+    const userId = localStorage.getItem('userId');
+    button.disabled = true;
+    button.textContent = 'Adding…';
+    try {
+      const headers = { Authorization: 'Bearer ' + localStorage.getItem('jwt') };
+      const cartResponse = await fetch(apiBase + '/api/cart/' + encodeURIComponent(userId), {headers});
+      if (!cartResponse.ok) throw new Error(cartResponse.status === 401 || cartResponse.status === 403 ? 'Session expired. Please sign in again.' : 'Could not access your cart.');
+      const cart = await cartResponse.json();
+      const existing = (cart.items || []).find(entry => Number(entry.product?.id) === Number(item.id));
+      let response;
+      if (existing) {
+        response = await fetch(apiBase + '/api/cart-items/update/' + encodeURIComponent(existing.id), {
+          method: 'PUT', headers: {...headers, 'Content-Type': 'application/json'},
+          body: JSON.stringify({quantity: Number(existing.quantity) + 1})
+        });
+      } else {
+        response = await fetch(apiBase + '/api/cart/add/' + encodeURIComponent(userId) + '?productId=' + encodeURIComponent(item.id) + '&quantity=1', {method:'POST', headers});
+      }
+      if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? 'Session expired. Please sign in again.' : 'Could not add this product. Please try again.');
+      announce(String(item.name || 'Product') + ' added to cart.');
+      button.textContent = 'Added ✓';
+    } catch (error) {
+      announce(error.message);
+      button.textContent = 'Add to Cart';
+    } finally { button.disabled = false; }
+  };
 
   const showMessage = (message, className = 'catalog-message') => {
     grid.replaceChildren();
@@ -54,6 +92,15 @@ document.addEventListener('DOMContentLoaded', () => {
         ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount)
         : 'Price on request';
       info.append(title, description, price);
+      if (item.id != null) {
+        const add = document.createElement('button');
+        add.type = 'button';
+        add.className = 'catalog-add-button';
+        add.textContent = 'Add to Cart';
+        add.setAttribute('aria-label', 'Add ' + String(item.name || 'product') + ' to cart');
+        add.addEventListener('click', () => addProductToCart(item, add));
+        info.append(add);
+      }
       card.append(image, info);
       grid.append(card);
     }

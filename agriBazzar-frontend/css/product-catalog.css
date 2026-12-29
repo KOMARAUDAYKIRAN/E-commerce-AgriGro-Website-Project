@@ -227,3 +227,11 @@ footer {
 footer { background:#103f2c; }
 @media(max-width:700px){.page-header{padding:2.5rem 1rem 1.5rem}.banner{height:auto;min-height:240px}.banner-content{padding:1.25rem}.product-grid{padding:1rem}.search-container{padding:0 .25rem}}
 @media(prefers-reduced-motion:reduce){.product-card,.banner-btn{transition:none}.product-card:hover{transform:none}}
+
+.catalog-actions{max-width:1200px;margin:1.5rem auto 0;padding:0 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;color:#245a38;font-weight:600}
+.catalog-actions a{background:#166534;color:#fff;padding:.7rem 1.2rem;border-radius:12px;text-decoration:none}
+.catalog-actions a[hidden]{display:none}
+.catalog-add-button{margin-top:1rem;background:#166534;color:white;border:0;border-radius:12px;padding:.8rem 1rem;font:inherit;font-weight:700;cursor:pointer}
+.catalog-add-button:hover{background:#10452b}
+.catalog-add-button:disabled{opacity:.6;cursor:wait}
+.catalog-add-button:focus-visible,.catalog-actions a:focus-visible{outline:3px solid #e5bc45;outline-offset:3px}
