@@ -11,6 +11,7 @@ services:
       - ./deploy/public-real-ip.conf:/etc/nginx/conf.d/00-trusted-ingress.conf:ro
     networks:
       ingress:
+        ipv4_address: 172.31.246.3
       edge:
   tls:
     image: caddy:2-alpine
