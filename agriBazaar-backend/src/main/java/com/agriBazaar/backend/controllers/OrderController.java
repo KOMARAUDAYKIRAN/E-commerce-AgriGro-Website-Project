@@ -36,11 +36,14 @@ public class OrderController {
     @GetMapping("/{id}")
     public ResponseEntity<Order> getOrderById(@PathVariable Long id, Authentication authentication) {
         User actor = requireUser(authentication);
-        if (!"ADMIN".equalsIgnoreCase(actor.getRole())) {
-            throw new AccessDeniedException("Order lookup is restricted until ownership verification is implemented");
-        }
         return orderService.getOrderById(id)
-                .map(ResponseEntity::ok)
+                .map(order -> {
+                    if (!"ADMIN".equalsIgnoreCase(actor.getRole()) &&
+                            (order.getUser() == null || !actor.getId().equals(order.getUser().getId()))) {
+                        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found");
+                    }
+                    return ResponseEntity.ok(order);
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
     private User requireUser(Authentication authentication) {
