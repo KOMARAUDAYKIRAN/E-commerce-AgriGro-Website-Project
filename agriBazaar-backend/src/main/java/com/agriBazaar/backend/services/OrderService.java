@@ -10,7 +10,6 @@ import org.springframework.security.access.AccessDeniedException;
 import com.agriBazaar.backend.entities.*;
 import com.agriBazaar.backend.repositories.*;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,10 +58,17 @@ public class OrderService {
         Cart cart = cartRepository.findByUserId(userId)
                 .orElseThrow(() -> conflict("Cart is empty"));
         Map<Long, Integer> quantities = new TreeMap<>();
-        for (CartItem item : cart.getItems()) {
-            if (item.getProduct() == null || item.getQuantity() <= 0) throw conflict("Invalid cart item");
+        // Read only cart IDs and quantities while holding the user lock. Loading CartItem
+        // entities here would also load versioned Products before their write locks.
+        List<Object[]> rows = entityManager.createQuery(
+                "select p.id, i.quantity from CartItem i left join i.product p where i.cart.id = :cartId",
+                Object[].class).setParameter("cartId",cart.getId()).getResultList();
+        for (Object[] item : rows) {
+            Long productId = (Long) item[0];
+            int quantity = (Integer) item[1];
+            if (productId == null || quantity <= 0) throw conflict("Invalid cart item");
             try {
-                quantities.merge(item.getProduct().getId(), item.getQuantity(), Math::addExact);
+                quantities.merge(productId, quantity, Math::addExact);
             } catch (ArithmeticException ex) {
                 throw conflict("Cart quantity is too large");
             }
@@ -89,8 +95,6 @@ public class OrderService {
         for (var entry : new TreeMap<>(quantities).entrySet()) {
             Product product = productRepository.findByIdForUpdate(entry.getKey())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
-            // Cart items may already refer to an earlier managed snapshot; refresh under the lock.
-            entityManager.refresh(product, LockModeType.PESSIMISTIC_WRITE);
             int quantity = entry.getValue();
             if (product.getStock() < quantity) throw conflict("Insufficient product stock");
             if (!Double.isFinite(product.getPrice()) || product.getPrice() < 0 || product.getName() == null) {
