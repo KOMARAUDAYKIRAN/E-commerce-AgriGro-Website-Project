@@ -8,6 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import com.agriBazaar.backend.entities.User;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,7 +38,8 @@ public class ProductController {
     private UserRepository userRepository;
 
     @PostMapping
-    public Product addProduct(@RequestBody Product product) {
+    public Product addProduct(@RequestBody Product product, Authentication authentication) {
+        requireAdmin(authentication);
         return productService.addProduct(product);
     }
 
@@ -52,12 +56,14 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
-    public Product updateProduct(@PathVariable Long id, @RequestBody Product updatedProduct) {
+    public Product updateProduct(@PathVariable Long id, @RequestBody Product updatedProduct, Authentication authentication) {
+        requireAdmin(authentication);
         return productService.updateProduct(id, updatedProduct);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id, Authentication authentication) {
+        requireAdmin(authentication);
         productService.deleteProduct(id);
         return ResponseEntity.noContent().build();
     }
@@ -69,8 +75,10 @@ public class ProductController {
             @RequestParam("expectedHarvestDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate harvestDate,
             @RequestParam String description,
             @RequestParam("image")MultipartFile image,
-            @RequestParam("userId")Long userId
+            @RequestParam("userId")Long userId, Authentication authentication
     ) throws Exception{
+        User actor = requireUser(authentication);
+        if (!actor.getId().equals(userId)) throw new AccessDeniedException("Cannot upload for another user");
         String filename=System.currentTimeMillis()+"_"+image.getOriginalFilename();
         Path uploadPath= Paths.get("uploads");
         if(!Files.exists(uploadPath)) Files.createDirectories(uploadPath);
@@ -91,5 +99,13 @@ public class ProductController {
 
         return ResponseEntity.ok(saved);
     }
+    private User requireUser(Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof User user))
+            throw new AccessDeniedException("Authentication required");
+        return user;
+    }
+    private void requireAdmin(Authentication authentication) {
+        if (!"ADMIN".equalsIgnoreCase(requireUser(authentication).getRole()))
+            throw new AccessDeniedException("Admin access required");
+    }
 }
-
