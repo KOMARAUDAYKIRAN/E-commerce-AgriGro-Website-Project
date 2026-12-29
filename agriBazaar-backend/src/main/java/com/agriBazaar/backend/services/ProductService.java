@@ -2,6 +2,9 @@ package com.agriBazaar.backend.services;
 
 import com.agriBazaar.backend.dto.ProductWriteRequest;
 import com.agriBazaar.backend.entities.Product;
+import com.agriBazaar.backend.entities.User;
+import com.agriBazaar.backend.config.ActorAccess;
+import org.springframework.security.access.AccessDeniedException;
 import com.agriBazaar.backend.repositories.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -39,13 +42,57 @@ public class ProductService {
     @Transactional
     public Product updateProduct(Long id, ProductWriteRequest request) {
         Product product = locked(id, request.expectedVersion());
+        if (product.getExpectedHarvestDate()!=null && request.stock()!=0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Preorder products cannot have ordinary checkout stock");
+        }
+        apply(product,request);
+        return productRepository.saveAndFlush(product);
+    }
+
+    public List<Product> farmerProducts(User actor) {
+        ActorAccess.requireFarmer(actor);
+        return productRepository.findByFarmerIdOrderByIdDesc(actor.getId());
+    }
+
+    @Transactional
+    public Product addFarmerProduct(ProductWriteRequest request, User actor) {
+        ActorAccess.requireFarmer(actor);
+        if (request.expectedVersion()!=null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"New product cannot specify a version");
+        Product product = new Product();
+        apply(product,request);
+        product.setFarmer(actor);
+        return productRepository.saveAndFlush(product);
+    }
+
+    @Transactional
+    public Product updateFarmerProduct(Long id, ProductWriteRequest request, User actor) {
+        Product product = locked(id,request.expectedVersion());
+        requireFarmerOwner(product,actor);
+        if(product.getExpectedHarvestDate()!=null) throw new ResponseStatusException(HttpStatus.CONFLICT,"Manage preorder listings on the preorder page");
         apply(product,request);
         return productRepository.saveAndFlush(product);
     }
 
     @Transactional
+    public void deleteFarmerProduct(Long id, Long version, User actor) {
+        Product product = locked(id,version);
+        requireFarmerOwner(product,actor);
+        if(product.getExpectedHarvestDate()!=null) throw new ResponseStatusException(HttpStatus.CONFLICT,"Manage preorder listings on the preorder page");
+        remove(product);
+    }
+
+    private void requireFarmerOwner(Product product, User actor) {
+        ActorAccess.requireFarmer(actor);
+        if(product.getFarmer()==null || !actor.getId().equals(product.getFarmer().getId())) throw new AccessDeniedException("Product owner required");
+    }
+
+    @Transactional
     public void deleteProduct(Long id, Long expectedVersion) {
         Product product = locked(id,expectedVersion);
+        remove(product);
+    }
+
+    private void remove(Product product) {
         try {
             productRepository.delete(product);
             productRepository.flush();

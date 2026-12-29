@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Farmer products | AgriBazaar</title><link rel="stylesheet" href="css/marketplace.css"></head>
+<body><header class="market-header"><a href="landing.html">AgriBazaar</a><nav><a href="product-catalog.html">Shop</a><a href="FarmerProducts.html">Farmer products</a><a href="Preorder.html">Preorders</a><a href="auction.html">Auctions</a><a href="won.html">My wins</a></nav></header>
+<main class="market-main"><div class="market-row"><h1>My products</h1><button id="refresh" class="secondary">Refresh</button></div><p id="message" class="market-status" role="status" aria-live="polite">Checking farmer account…</p><a href="login.html" id="login" hidden>Sign in</a>
+<section id="farmer-area" hidden><form id="product-form" class="market-form"><h2 id="form-title">Add product</h2>
+<label for="name">Product name</label><input id="name" name="name" maxlength="255" required>
+<label for="description">Description</label><textarea id="description" name="description" maxlength="255" required></textarea>
+<label for="price">Price (₹)</label><input id="price" name="price" type="number" min="0" max="9999999999.99" step=".01" required>
+<label for="stock">Stock units</label><input id="stock" name="stock" type="number" min="0" max="2147483647" step="1" required>
+<label for="imageUrl">Image URL (optional)</label><input id="imageUrl" name="imageUrl" maxlength="255" placeholder="https://…">
+<div class="market-actions"><button type="submit">Save product</button><button type="button" class="secondary" id="cancel-edit" hidden>Cancel edit</button></div></form>
+<h2>My in-stock listings</h2><div class="market-grid" id="products"></div><p>Manage future harvest listings on the <a href="Preorder.html">preorder page</a>.</p></section></main><script src="js/marketplace.js"></script><script src="js/FarmerProducts.js"></script></body></html>

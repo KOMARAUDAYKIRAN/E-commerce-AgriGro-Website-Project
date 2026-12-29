@@ -96,6 +96,7 @@ public class OrderService {
             Product product = productRepository.findByIdForUpdate(entry.getKey())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
             int quantity = entry.getValue();
+            if (product.getExpectedHarvestDate()!=null) throw conflict("Preorder listings cannot be purchased through checkout");
             if (product.getStock() < quantity) throw conflict("Insufficient product stock");
             if (!Double.isFinite(product.getPrice()) || product.getPrice() < 0 || product.getName() == null) {
                 throw conflict("Product price or details are not available");

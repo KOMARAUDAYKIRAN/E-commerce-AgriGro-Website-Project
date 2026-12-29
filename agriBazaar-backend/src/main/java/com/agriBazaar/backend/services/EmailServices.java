@@ -40,7 +40,7 @@ public class EmailServices {
         message.setSubject("Harvest Reminder -"+productName);
         message.setText("Dear User,\n\nYour preordered product \"" + productName +
                 "\" will be harvested on " + harvestDate +
-                ". Please be prepared to proceed with payment tomorrow.\n\nAgriBazaar Team");
+                ". This reservation does not collect payment.\n\nAgriBazaar Team");
         mailSender.send(message);
     }
 

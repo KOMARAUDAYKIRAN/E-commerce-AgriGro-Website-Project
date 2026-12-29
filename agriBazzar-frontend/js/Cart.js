@@ -69,7 +69,7 @@ function renderCart(cart) {
     const url = product.imageUrl || product.imageURL;
     if (typeof url === 'string' && /^(https?:\/\/|\/)/i.test(url)) {
       const img = document.createElement('img');
-      img.src = url;
+      img.src = url.startsWith('/') && !url.startsWith('//') ? cartApiBase + url : url;
       img.alt = String(product.name || 'Product');
       img.width = 76;
       img.height = 76;
