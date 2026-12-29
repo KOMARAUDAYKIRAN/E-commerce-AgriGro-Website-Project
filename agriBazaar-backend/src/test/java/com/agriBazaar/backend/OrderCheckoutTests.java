@@ -116,6 +116,28 @@ class OrderCheckoutTests {
     }
 
     @Test
+    void changedQuantitiesRequireAnotherReview() {
+        User user = buyer();
+        Product product = product(4, 10);
+        carts.addItemToCart(user.getId(), product.getId(), 2);
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ResponseStatusException.class,
+                () -> orders.checkout(user.getId(), request(product, 1, "10.00"))).getStatusCode());
+        assertEquals(4, stock(product));
+        assertEquals(1, cartCount(user));
+    }
+
+    @Test
+    void catalogProductDoesNotExposeFarmerPasswordOrOrderGraph() throws Exception {
+        Product product = product(2, 10);
+        product.setFarmer(buyer());
+        String serialized = json.writeValueAsString(product);
+        assertFalse(serialized.contains("test-only-secret"));
+        assertFalse(serialized.contains("\"password\""));
+        assertFalse(serialized.contains("\"orders\""));
+        assertFalse(serialized.contains("\"cart\""));
+    }
+
+    @Test
     void concurrentBuyersCannotOversellTheLastUnit() throws Exception {
         User first = buyer();
         User second = buyer();
