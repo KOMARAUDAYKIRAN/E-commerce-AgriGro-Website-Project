@@ -14,6 +14,9 @@ import java.util.Date;
 @Component
 public class AuthUtil {
 
+    @Value("${jwt.expiration-ms:3600000}")
+    private long expirationMs;
+
     @Value("${jwt.secretKey}")
     private String secretKey;
 
@@ -26,6 +29,7 @@ public class AuthUtil {
                 .subject(user.getUsername())
                 .claim("userId",user.getId().toString())
                 .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + expirationMs))
                 .signWith(getSecretKey())
                 .compact();
     }
