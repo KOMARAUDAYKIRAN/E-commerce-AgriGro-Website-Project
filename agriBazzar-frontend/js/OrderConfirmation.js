@@ -15,6 +15,25 @@
     if (String(order.id) !== id) throw new Error('Order could not be verified.');
     document.getElementById('heading').textContent = 'Order #' + order.id;
     status.textContent = order.status === 'pending' ? 'Order placed successfully.' : 'Order details retrieved.';
+    const stages = ['pending','processing','shipped','delivered'];
+    const labels = ['Pending','Processing','Shipped','Delivered'];
+    const current = stages.indexOf(order.status);
+    document.getElementById('fulfillment-status').textContent = 'Fulfillment: ' + (current >= 0 ? labels[current] : 'Unknown (legacy order)');
+    const tracking = document.getElementById('tracking');
+    if (current >= 0) {
+      stages.forEach((stage, index) => {
+        const step = document.createElement('li');
+        step.textContent = labels[index];
+        if (index < current) step.className = 'complete';
+        if (index === current) step.setAttribute('aria-current','step');
+        tracking.append(step);
+      });
+      tracking.hidden = false;
+    }
+    if (order.statusUpdatedAt) {
+      const updated = new Date(order.statusUpdatedAt);
+      if (!Number.isNaN(updated.getTime())) document.getElementById('status-updated').textContent = 'Last updated: ' + updated.toLocaleString('en-IN');
+    }
     document.getElementById('order-number').textContent = 'Order reference: #' + order.id;
     document.getElementById('payment-status').textContent = order.paymentStatus === 'unpaid'
       ? 'Payment status: unpaid. No online payment was collected.' : 'Payment status: unknown.';

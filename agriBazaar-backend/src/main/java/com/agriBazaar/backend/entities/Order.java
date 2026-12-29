@@ -18,6 +18,14 @@ public class Order {
     private LocalDateTime orderDate;
     private double totalAmount;
 
+    @Enumerated(EnumType.STRING)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.VARCHAR)
+    @Column(name = "fulfillment_status", nullable = false, length = 16)
+    private OrderStatus fulfillmentStatus = OrderStatus.UNKNOWN;
+
+    @Column(name = "status_updated_at")
+    private LocalDateTime statusUpdatedAt;
+
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;

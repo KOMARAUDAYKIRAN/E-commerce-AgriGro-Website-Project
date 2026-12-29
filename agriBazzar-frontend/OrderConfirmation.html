@@ -12,6 +12,7 @@
     table{width:100%;border-collapse:collapse;margin:1.5rem 0}th,td{border-bottom:1px solid #d9e5d7;text-align:left;padding:.7rem .3rem}
     th:last-child,td:last-child{text-align:right}.total{font-size:1.25rem;font-weight:700;text-align:right}
     a{display:inline-block;background:#285d37;color:white;padding:.75rem 1rem;border-radius:8px;text-decoration:none;margin:.5rem .25rem .25rem 0}
+    .tracking{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;padding:0;margin:1rem 0 1.5rem}.tracking li{border-top:4px solid #d9e5d7;color:#66756b;font-size:.8rem;padding-top:.4rem}.tracking li.complete{border-color:#285d37;color:#285d37;font-weight:700}.tracking li[aria-current=step]{border-color:#76a96d;font-weight:700;color:#1d3928}
     [hidden]{display:none!important}@media(max-width:480px){main{margin:.75rem}table{font-size:.87rem}}
   </style>
 </head>
@@ -22,6 +23,9 @@
   <p class="status" id="status" role="status" aria-live="polite">Loading your order…</p>
   <section id="receipt" hidden>
     <p id="order-number"></p>
+    <p id="fulfillment-status"></p>
+    <ol id="tracking" class="tracking" aria-label="Fulfillment progress" hidden></ol>
+    <p id="status-updated"></p>
     <p id="payment-status"></p>
     <table aria-label="Ordered products">
       <thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Subtotal</th></tr></thead>
@@ -31,6 +35,7 @@
   </section>
   <a href="zero-waste.html">Continue shopping</a>
   <a href="Cart.html">View cart</a>
+  <a href="MyOrders.html">My orders</a>
 </main>
 <script src="js/OrderConfirmation.js"></script>
 </body>

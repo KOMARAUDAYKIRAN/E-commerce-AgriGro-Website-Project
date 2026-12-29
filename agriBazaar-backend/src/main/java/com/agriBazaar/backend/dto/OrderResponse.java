@@ -7,7 +7,7 @@ import java.util.List;
 
 /** Explicit allowlist: no password, cart, farmer account or nested user entity. */
 public record OrderResponse(Long id, LocalDateTime orderDate, BigDecimal totalAmount,
-                            String status, String paymentStatus, Customer user,
+                            String status, LocalDateTime statusUpdatedAt, String paymentStatus, Customer user,
                             List<ProductSummary> products, List<Line> items) {
     public record Customer(Long id, String username) {}
     public record ProductSummary(Long id, String name) {}
@@ -25,7 +25,8 @@ public record OrderResponse(Long id, LocalDateTime orderDate, BigDecimal totalAm
         return new OrderResponse(order.getId(), order.getOrderDate(),
                 lines.isEmpty() ? BigDecimal.valueOf(order.getTotalAmount())
                         : lines.stream().map(Line::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add),
-                lines.isEmpty() ? "unknown" : "pending", lines.isEmpty() ? "unknown" : "unpaid",
+                order.getFulfillmentStatus().apiValue(), order.getStatusUpdatedAt(),
+                lines.isEmpty() ? "unknown" : "unpaid",
                 user == null ? null : new Customer(user.getId(), user.getUsername()), products, lines);
     }
 }

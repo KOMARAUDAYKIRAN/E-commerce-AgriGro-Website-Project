@@ -2,6 +2,11 @@ package com.agriBazaar.backend.services;
 
 import com.agriBazaar.backend.dto.CheckoutRequest;
 import com.agriBazaar.backend.dto.OrderResponse;
+import com.agriBazaar.backend.dto.OrderHistoryResponse;
+import com.agriBazaar.backend.dto.OrderStatusRequest;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.security.access.AccessDeniedException;
 import com.agriBazaar.backend.entities.*;
 import com.agriBazaar.backend.repositories.*;
 import jakarta.persistence.EntityManager;
@@ -112,12 +117,14 @@ public class OrderService {
         order.setLines(lines);
         order.setTotalAmount(total.doubleValue()); // legacy field; new receipts calculate exact totals from stored lines
         order.setOrderDate(LocalDateTime.now());
+        order.setFulfillmentStatus(OrderStatus.PENDING);
+        order.setStatusUpdatedAt(order.getOrderDate());
         return orderRepository.save(order);
     }
 
     @Transactional(readOnly = true)
     public List<OrderResponse> getAllOrders() {
-        return orderRepository.findAll().stream().map(OrderResponse::from).toList();
+        return orderRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream().map(OrderResponse::from).toList();
     }
 
     @Transactional(readOnly = true)
@@ -126,6 +133,47 @@ public class OrderService {
                 .filter(order -> "ADMIN".equalsIgnoreCase(actor.getRole())
                         || (order.getUser() != null && actor.getId().equals(order.getUser().getId())))
                 .map(OrderResponse::from);
+    }
+
+    @Transactional(readOnly = true)
+    public OrderHistoryResponse getMyOrders(User actor, int page, int size) {
+        if (page < 0 || size < 1 || size > 50 || (long) page * size > Integer.MAX_VALUE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid pagination");
+        }
+        var result = orderRepository.findByUserId(actor.getId(),
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id")));
+        return OrderHistoryResponse.from(result.map(OrderResponse::from));
+    }
+
+    @Transactional
+    public OrderResponse updateStatus(Long id, OrderStatusRequest request, User actor) {
+        if (actor == null || !"ADMIN".equalsIgnoreCase(actor.getRole())) {
+            throw new AccessDeniedException("Admin access required");
+        }
+        if (request == null || request.expectedStatus() == null || request.status() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current and next status are required");
+        }
+        OrderStatus expected = parseStatus(request.expectedStatus());
+        OrderStatus target = parseStatus(request.status());
+        Order order = orderRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+        if (order.getFulfillmentStatus() != expected) {
+            throw conflict("Order status changed. Refresh before updating");
+        }
+        if (expected.next() != target) {
+            throw conflict("Status must progress one step at a time; historical and delivered orders cannot be changed");
+        }
+        order.setFulfillmentStatus(target);
+        order.setStatusUpdatedAt(LocalDateTime.now());
+        return OrderResponse.from(order);
+    }
+
+    private OrderStatus parseStatus(String status) {
+        try {
+            return OrderStatus.valueOf(status.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown fulfillment status");
+        }
     }
 
     private ResponseStatusException conflict(String message) {

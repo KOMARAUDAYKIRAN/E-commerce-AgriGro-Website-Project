@@ -85,7 +85,7 @@ const Products = () => {
     <div className="products-page">
       <div className="page-header">
         <h1 className="page-title">Products</h1>
-        <p className="page-subtitle">Manage your product catalog</p>
+        <p className="page-subtitle">Demo product catalog — changes are not saved to the backend</p>
       </div>
 
       <div className="actions-bar">

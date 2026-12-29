@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Orders | AgriBazaar</title>
+  <link rel="stylesheet" href="css/orders.css">
+</head>
+<body>
+<header class="orders-header"><a href="landing.html">AgriBazaar</a><nav><a href="product-catalog.html">Shop products</a><a href="Cart.html">My cart</a></nav></header>
+<main class="orders-main">
+  <div class="heading-row"><div><h1>My orders</h1><p>Review your purchases and track their fulfillment.</p></div><button type="button" id="refresh-orders">Refresh</button></div>
+  <p id="orders-message" role="status" aria-live="polite">Loading orders…</p>
+  <a id="orders-login" href="login.html" hidden>Sign in</a>
+  <div id="orders-list" class="orders-list"></div>
+  <div class="pagination" id="orders-pagination" hidden>
+    <button type="button" id="orders-prev">Previous</button>
+    <span id="orders-page"></span>
+    <button type="button" id="orders-next">Next</button>
+  </div>
+</main>
+<script src="js/MyOrders.js"></script>
+</body>
+</html>

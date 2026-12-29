@@ -1,0 +1,15 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f4f8f2;color:#1d3928;font:16px/1.5 system-ui,sans-serif}
+.orders-header{background:#285d37;color:white;padding:1rem max(1rem,5vw);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.orders-header a{color:inherit;text-decoration:none;font-weight:650}.orders-header nav{display:flex;gap:1.25rem;flex-wrap:wrap}
+.orders-main{max-width:940px;margin:2.2rem auto;padding:0 1.25rem 2rem}
+.heading-row{display:flex;align-items:center;justify-content:space-between;gap:1rem}.heading-row h1{margin:0;font-size:clamp(1.8rem,4vw,2.5rem)}.heading-row p{color:#516b59;margin:.2rem 0 1rem}
+button,.order-link,#orders-login{display:inline-block;background:#285d37;border:1px solid #285d37;border-radius:8px;padding:.65rem 1rem;color:white;font:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:3px solid #d9a92d;outline-offset:3px}
+#orders-message{color:#516b59;min-height:1.5em}.orders-list{display:grid;gap:1rem}.order-card{border:1px solid #d9e5d7;background:white;padding:1.25rem;border-radius:12px}
+.order-top,.order-bottom{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}.order-top h2{margin:0;font-size:1.1rem}.order-top p,.order-bottom p{margin:0;color:#516b59;font-size:.9rem}
+.order-chip{display:inline-block;border-radius:99px;padding:.3rem .8rem;background:#edf4eb;color:#24512e;font-size:.85rem;font-weight:650;text-transform:capitalize}
+.order-chip[data-status="pending"]{background:#fff1d4;color:#744e0a}.order-chip[data-status="processing"]{background:#e6efff;color:#264e91}.order-chip[data-status="unknown"]{background:#eee;color:#555}
+.order-items{list-style:none;padding:0;margin:1rem 0;border-block:1px solid #e6ece4}.order-items li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0}.order-items li+li{border-top:1px solid #eff2ed}
+.order-bottom strong{font-size:1.15rem}.pagination{display:flex;justify-content:center;align-items:center;gap:1rem;margin-top:1.5rem}
+[hidden]{display:none!important}@media(max-width:520px){.orders-main{margin:1.1rem auto;padding-inline:.8rem}.order-card{padding:1rem}.heading-row{align-items:flex-start}.orders-header{padding:.8rem}.orders-header nav{gap:.8rem}}

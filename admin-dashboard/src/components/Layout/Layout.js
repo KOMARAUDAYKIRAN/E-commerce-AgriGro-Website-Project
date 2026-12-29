@@ -2,15 +2,15 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import './Layout.css';
 
-const Layout = ({ children }) => {
+const Layout = ({ children, username, onSignOut }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
   const menuItems = [
     { path: '/', name: 'Dashboard', icon: '📊' },
-    { path: '/products', name: 'Products', icon: '🌾' },
+    { path: '/products', name: 'Products (demo)', icon: '🌾' },
     { path: '/orders', name: 'Orders', icon: '📦' },
-    { path: '/users', name: 'Users', icon: '👥' },
+    { path: '/users', name: 'Users (demo)', icon: '👥' },
   ];
 
   const toggleSidebar = () => {
@@ -48,7 +48,8 @@ const Layout = ({ children }) => {
           </button>
           <h1 className="header-title">Admin Dashboard</h1>
           <div className="header-actions">
-            <span className="admin-info">Welcome, Admin</span>
+            <span className="admin-info">{username}</span>
+            <button className="btn btn-small" onClick={onSignOut}>Sign out</button>
           </div>
         </header>
 
