@@ -3,7 +3,6 @@ package com.agriBazaar.backend.config;
 import com.agriBazaar.backend.entities.User;
 import com.agriBazaar.backend.repositories.UserRepository;
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,6 +35,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String token=authHeader.substring(7);
+        if (token.length() > 4096) {
+            filterChain.doFilter(request,response);
+            return;
+        }
         try {
             Claims claims = authUtil.parseToken(token);
             Long userId = Long.valueOf(claims.get("userId", String.class));

@@ -21,7 +21,8 @@ function AdminLogin({onSignIn}) {
     try {
       onSignIn(await signInAdmin(username.trim(),password));
     } catch (err) {
-      setError(err.response?.status === 403 ? 'This account is not authorized as an administrator.'
+      setError(err.response?.status === 429 ? 'Too many attempts. Wait a minute and try again.'
+        : err.response?.status === 403 ? 'This account is not authorized as an administrator.'
         : err.response?.status === 400 || err.response?.status === 401 ? 'Invalid username or password.'
         : 'Could not sign in. Check that the backend is running and reachable.');
     } finally {

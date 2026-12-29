@@ -23,7 +23,7 @@ jobs:
           node --check agriBazzar-frontend/js/MyOrders.js
           node --check agriBazzar-frontend/js/OrderConfirmation.js
           node --check agriBazzar-frontend/js/Cart.js
-          for script in marketplace FarmerProducts Preorders Auctions WonAuctions product-catalog; do node --check "agriBazzar-frontend/js/$script.js"; done
+          for script in api-config marketplace FarmerProducts Preorders Auctions WonAuctions product-catalog; do node --check "agriBazzar-frontend/js/$script.js"; done
           node --test agriBazzar-frontend/tests/*.test.cjs
   admin:
     runs-on: ubuntu-latest
@@ -44,3 +44,5 @@ jobs:
       - run: npm run build
         env:
           CI: 'false'
+          REACT_APP_API_BASE_URL: /api
+          INLINE_RUNTIME_CHUNK: 'false'

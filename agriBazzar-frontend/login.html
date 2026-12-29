@@ -82,6 +82,7 @@
             color: #45a049;
         }
     </style>
+<script src="js/api-config.js"></script>
 </head>
 <body>
 <div class="login-container">
@@ -90,11 +91,11 @@
     <form id="login-form">
         <div class="form-group">
             <label for="username">Username</label>
-            <input type="text" id="username" name="username" required>
+            <input type="text" id="username" name="username" autocomplete="username" maxlength="255" required>
         </div>
         <div class="form-group">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
+            <input type="password" id="password" name="password" autocomplete="current-password" maxlength="72" required>
         </div>
         <button type="submit" id="login-submit">Sign in</button>
     </form>
@@ -128,6 +129,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(loginData)
             });
+            if (response.status === 429) throw new Error('Too many attempts. Wait a minute and try again.');
             if (!response.ok) throw new Error('Sign in failed');
             const data = await response.json();
             if (!data.jwt || data.userId == null) throw new Error('Incomplete login response');
@@ -137,7 +139,7 @@
             document.getElementById('login-form').reset();
             window.location.href = 'landing.html';
         } catch (error) {
-            errorMessage.textContent = 'Unable to sign in. Check your credentials or try again later.';
+            errorMessage.textContent = error.message.startsWith('Too many attempts') ? error.message : 'Unable to sign in. Check your credentials or try again later.';
             errorMessage.style.display = 'block';
         } finally {
             button.disabled = false;

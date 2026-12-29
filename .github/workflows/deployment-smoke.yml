@@ -1,0 +1,48 @@
+name: Deployment smoke test
+on:
+  pull_request:
+    paths:
+      - 'agriBazaar-backend/**'
+      - 'agriBazzar-frontend/**'
+      - 'admin-dashboard/**'
+      - 'deploy/**'
+      - 'compose.yaml'
+      - '.dockerignore'
+      - '.github/workflows/deployment-smoke.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'agriBazaar-backend/**'
+      - 'agriBazzar-frontend/**'
+      - 'admin-dashboard/**'
+      - 'deploy/**'
+      - 'compose.yaml'
+      - '.dockerignore'
+      - '.github/workflows/deployment-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: agrigroci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate disposable credentials
+        run: |
+          for name in JWT_SECRET MYSQL_PASSWORD MYSQL_ROOT_PASSWORD; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+      - name: Build images and initialize a clean database
+        run: docker compose up --build -d
+      - name: Exercise the deployment
+        run: python3 deploy/smoke-test.py
+      - name: Inspect services on failure
+        if: failure()
+        run: docker compose ps && docker compose logs --tail=120
+      - name: Remove disposable containers and volumes
+        if: always()
+        run: docker compose down -v --remove-orphans

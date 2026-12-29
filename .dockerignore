@@ -1,0 +1,11 @@
+.git
+**/.git
+**/.env
+**/.env.*
+**/node_modules
+**/target
+**/build
+**/Logs
+**/*.pem
+**/*.key
+**/uploads

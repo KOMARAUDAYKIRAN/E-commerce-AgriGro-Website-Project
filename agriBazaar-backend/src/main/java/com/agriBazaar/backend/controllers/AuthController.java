@@ -6,9 +6,9 @@ import com.agriBazaar.backend.dto.SignupRequestDto;
 import com.agriBazaar.backend.dto.SignupResponseDto;
 import com.agriBazaar.backend.services.AuthService;
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,12 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@CrossOrigin("http://localhost:63342/E-commerce-AgriGro-Website-Project4/agriBazzar-frontend/login.html")
 public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/api/login")
-    public ResponseEntity<LoginResponseDto> login(@RequestBody LoginRequestDto loginRequestDto){
+    public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginRequestDto loginRequestDto){
         try{
             LoginResponseDto responseDto=authService.login(loginRequestDto);
             return new ResponseEntity<>(responseDto,HttpStatus.OK);
@@ -31,7 +30,7 @@ public class AuthController {
     }
 
     @PostMapping("/api/signup")
-    public ResponseEntity<SignupResponseDto> signup(@RequestBody SignupRequestDto signupRequestDto){
+    public ResponseEntity<SignupResponseDto> signup(@Valid @RequestBody SignupRequestDto signupRequestDto){
         try{
             SignupResponseDto responseDto=authService.signup(signupRequestDto);
             return new ResponseEntity<>(responseDto,HttpStatus.CREATED);

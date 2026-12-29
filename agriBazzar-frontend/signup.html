@@ -59,96 +59,66 @@
       font-weight: bold;
     }
   </style>
+<script src="js/api-config.js"></script>
 </head>
 <body>
 <div class="signup-container">
   <h2>Sign Up</h2>
   <form id="signupForm">
     <label for="email">Email</label>
-    <input type="email" id="email" name="email" required />
+    <input type="email" id="email" name="email" autocomplete="email" maxlength="255" required />
 
     <label for="username">Username</label>
-    <input type="text" id="username" name="username" required />
+    <input type="text" id="username" name="username" autocomplete="username" minlength="3" maxlength="255" required />
 
     <label for="password">Password</label>
-    <input type="password" id="password" name="password" required />
+    <input type="password" id="password" name="password" autocomplete="new-password" minlength="12" maxlength="72" required />
 
     <label for="confirm-password">Confirm Password</label>
-    <input type="password" id="confirm-password" name="confirm-password" required />
+    <input type="password" id="confirm-password" name="confirm-password" autocomplete="new-password" minlength="12" maxlength="72" required />
 
-    <button type="submit">Sign Up</button>
+    <p>Use at least 12 characters and no more than 72 UTF-8 bytes.</p>
+    <button type="submit" id="signup-submit">Sign Up</button>
   </form>
-  <p id="message" class="message"></p>
+  <p id="message" role="status" class="message"></p>
 </div>
 
 <script>
   document.getElementById("signupForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const email = document.getElementById("email").value.trim();
-      const username = document.getElementById("username").value.trim();
-      const password = document.getElementById("password").value.trim();
-      const confirmPassword = document.getElementById("confirm-password").value.trim();
-      const messageEl = document.getElementById("message");
-
-      // Ensure passwords match
-      if (password !== confirmPassword) {
-          messageEl.innerText = "Passwords do not match!";
-          messageEl.style.color = "red";
-          return;
-      }
-
-      if (!email || !username || !password) {
-          messageEl.innerText = "All fields are required!";
-          messageEl.style.color = "red";
-          return;
-      }
-
-      try {
-          const response = await fetch("http://localhost:8083/api/signup", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email, username, password })
-          });
-
-          const text = await response.text();
-          let data;
-          try { data = JSON.parse(text); } catch { data = null; }
-
-          if (!response.ok) {
-              let errorMessage = data?.message || data?.error || text || "Sign-up failed";
-
-              // Customize error messages
-              if (errorMessage.includes("This username is already taken")) {
-                  errorMessage = "This username is already taken. Please choose a different one.";
-              } else if (errorMessage.includes("Invalid credentials")) {
-                  errorMessage = "Please ensure all fields are correct.";
-              }
-
-              throw new Error(errorMessage);
-          }
-
-          // Store user info in localStorage after successful signup
-          if (data?.token && data?.userId) {
-              localStorage.setItem("authToken", data.token);
-              localStorage.setItem("userId", data.userId);
-              localStorage.setItem("username", username);
-              localStorage.setItem("userEmail", email);
-          }
-
-          messageEl.innerText = "Sign-up successful!";
-          messageEl.style.color = "green";
-
-          // Redirect to login page after 1 second
-          setTimeout(() => {
-              window.location.href = "login.html";
-          }, 1000);
-
-      } catch (err) {
-          messageEl.innerText = err.message;
-          messageEl.style.color = "red";
-          console.error("Sign-up error:", err);
-      }
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirm-password").value;
+    const message = document.getElementById("message");
+    const button = document.getElementById("signup-submit");
+    if (button.disabled) return;
+    message.style.color = "red";
+    if (password !== confirmPassword) { message.textContent = "Passwords do not match."; return; }
+    if (password.length < 12 || new TextEncoder().encode(password).length > 72) {
+      message.textContent = "Use at least 12 characters and at most 72 UTF-8 bytes."; return;
+    }
+    button.disabled = true;
+    message.textContent = "";
+    let created = false;
+    try {
+      const base = window.AGRIGRO_API_BASE_URL;
+      const response = await fetch(base + "/api/signup", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, username, password })
+      });
+      if (response.status === 429) throw new Error("Too many attempts. Wait a minute and try again.");
+      if (!response.ok) throw new Error("Could not register. Check your details or choose a different username or email.");
+      created = true;
+      document.getElementById("signupForm").reset();
+      message.style.color = "green";
+      message.textContent = "Account created. Redirecting to sign in…";
+      window.setTimeout(() => { window.location.href = "login.html"; }, 1000);
+    } catch (error) {
+      message.textContent = error.message || "Registration is unavailable. Please try again.";
+    } finally {
+      if (!created) button.disabled = false;
+    }
   });
 </script>
 
