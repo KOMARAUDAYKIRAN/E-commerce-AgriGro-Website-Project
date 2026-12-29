@@ -20,6 +20,7 @@ const Dashboard = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
+      setError(null);
       const [productsResponse, usersResponse, ordersResponse] = await Promise.all([
         productAPI.getAllProducts(),
         userAPI.getAllUsers(),
@@ -38,7 +39,6 @@ const Dashboard = () => {
         recentOrders: orders.slice(0,5)
       });
     } catch (err) {
-      console.error('Error fetching dashboard data:', err);
       setError('Failed to load dashboard data');
     } finally {
       setLoading(false);
@@ -50,7 +50,7 @@ const Dashboard = () => {
   }
 
   if (error) {
-    return <div className="error">{error}</div>;
+    return <div className="error">{error} <button className="btn" onClick={fetchDashboardData}>Retry</button></div>;
   }
 
   return (
@@ -63,11 +63,11 @@ const Dashboard = () => {
       <div className="stats-grid">
         <div className="stat-card">
           <div className="stat-number">{stats.totalProducts}</div>
-          <div className="stat-label">Demo products</div>
+          <div className="stat-label">Total products</div>
         </div>
         <div className="stat-card">
           <div className="stat-number">{stats.totalUsers}</div>
-          <div className="stat-label">Demo users</div>
+          <div className="stat-label">Total users</div>
         </div>
         <div className="stat-card">
           <div className="stat-number">{stats.totalOrders}</div>
@@ -127,7 +127,7 @@ const Dashboard = () => {
             <div className="action-grid">
               <button className="action-btn" onClick={() => window.location.href = '/products'}>
                 <span className="action-icon">🌾</span>
-                <span>Demo Products</span>
+                <span>Manage Products</span>
               </button>
               <button className="action-btn" onClick={() => window.location.href = '/orders'}>
                 <span className="action-icon">📦</span>
@@ -135,7 +135,7 @@ const Dashboard = () => {
               </button>
               <button className="action-btn" onClick={() => window.location.href = '/users'}>
                 <span className="action-icon">👥</span>
-                <span>Demo Users</span>
+                <span>Manage Users</span>
               </button>
             </div>
           </div>

@@ -8,9 +8,9 @@ const Layout = ({ children, username, onSignOut }) => {
 
   const menuItems = [
     { path: '/', name: 'Dashboard', icon: '📊' },
-    { path: '/products', name: 'Products (demo)', icon: '🌾' },
+    { path: '/products', name: 'Products', icon: '🌾' },
     { path: '/orders', name: 'Orders', icon: '📦' },
-    { path: '/users', name: 'Users (demo)', icon: '👥' },
+    { path: '/users', name: 'Users', icon: '👥' },
   ];
 
   const toggleSidebar = () => {

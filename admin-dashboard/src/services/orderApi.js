@@ -22,7 +22,7 @@ export async function signInAdmin(username, password) {
   return verifiedName;
 }
 
-async function request(method, path, body) {
+export async function request(method, path, body) {
   const token = getAdminToken();
   if (!token) {
     window.dispatchEvent(new Event('agrigro-admin-session-expired'));

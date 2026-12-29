@@ -24,23 +24,33 @@ public class User implements UserDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String username;
 
     @Column(unique = true)
     private String email;
 
     @Column(nullable = false)
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     private String password;
 
 
     private String role; // BUYER, FARMER, ADMIN
 
+    @JsonIgnore
+    @Column(nullable = false)
+    private boolean blocked;
+
+    @JsonIgnore
+    @Column(name = "auth_version", nullable = false)
+    private long authVersion;
+
     @OneToMany(mappedBy = "user")
+    @JsonIgnore
     private List<Order> orders;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
-    @JsonManagedReference
+    @JsonIgnore
     private Cart cart;
 
     @OneToMany(mappedBy = "owner",cascade = {CascadeType.ALL},orphanRemoval = true)
@@ -50,6 +60,12 @@ public class User implements UserDetails {
     @OneToMany(mappedBy = "user",cascade = {CascadeType.ALL},orphanRemoval = true)
     @JsonIgnore
     List<Bid> bids=new ArrayList<>();
+
+    @Override
+    @JsonIgnore
+    public boolean isEnabled() {
+        return !blocked;
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

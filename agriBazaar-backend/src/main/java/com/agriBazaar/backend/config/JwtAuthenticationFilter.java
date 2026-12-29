@@ -36,24 +36,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String token=authHeader.substring(7);
-        String username=null;
-
-        try{
-            username=authUtil.getUsernameFromToken(token);
-        }catch (io.jsonwebtoken.JwtException | IllegalArgumentException e){
+        try {
+            Claims claims = authUtil.parseToken(token);
+            Long userId = Long.valueOf(claims.get("userId", String.class));
+            Long version = claims.get("authVersion", Long.class);
+            if (version != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                User user = userRepository.findById(userId).orElse(null);
+                if (user != null && !user.isBlocked() && user.getAuthVersion() == version
+                        && user.getUsername().equals(claims.getSubject())) {
+                    var authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                }
+            }
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException e) {
             log.debug("Rejected invalid JWT: {}", e.getClass().getSimpleName());
             SecurityContextHolder.clearContext();
-            filterChain.doFilter(request,response);
-            return;
-        }
-
-        if(username!=null && SecurityContextHolder.getContext().getAuthentication()==null){
-            User user=userRepository.findByUsername(username).orElse(null);
-
-            if(user!=null){
-                UsernamePasswordAuthenticationToken passwordToken = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
-                SecurityContextHolder.getContext().setAuthentication(passwordToken);
-            }
         }
         filterChain.doFilter(request,response);
     }

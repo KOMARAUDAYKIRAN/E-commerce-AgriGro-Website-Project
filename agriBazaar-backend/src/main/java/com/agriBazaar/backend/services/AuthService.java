@@ -34,9 +34,14 @@ public class AuthService {
                 .username(signupRequestDto.getUsername())
                 .password(passwordEncoder.encode(signupRequestDto.getPassword()))
                 .email(signupRequestDto.getEmail())
+                .role("BUYER")
                 .build();
 
-        user =userRepository.save(user);
+        try {
+            user = userRepository.saveAndFlush(user);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            throw new IllegalArgumentException("Username or email is already in use");
+        }
 
         return new SignupResponseDto(user.getId(), user.getUsername());
     }
@@ -50,7 +55,7 @@ public class AuthService {
 
         User user=userOptional.get();
 
-        if(!passwordEncoder.matches(loginRequestDto.getPassword(),user.getPassword())){
+        if(user.isBlocked() || !passwordEncoder.matches(loginRequestDto.getPassword(),user.getPassword())){
             throw new IllegalArgumentException("Invalid password");
         }
 
