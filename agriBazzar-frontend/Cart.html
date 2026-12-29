@@ -132,8 +132,16 @@
         }
 
         .payment {
-            margin-left: 1000px;
+            max-width: 1000px;
+            margin: 1rem auto 2rem;
+            padding: 1rem 2rem;
+            text-align: right;
         }
+        .cart-container { overflow-x: auto; }
+        .payment button:disabled { opacity: .55; cursor: not-allowed; }
+        .quantity-value { display: inline-block; min-width: 2rem; text-align: center; }
+        #cart-status { color: #245b35; }
+        @media(max-width:600px) { main { padding: 1rem; } .cart-container { padding: .5rem; } th,td { padding: 8px; } .payment { padding: 1rem; } }
 
         .payment button {
             background-color: #4CAF50;
@@ -174,11 +182,12 @@
         <img src="./js/assets/left-arrow.png" alt="Back" class="back-icon" />
       </a>
             <h1>AgriBazaar</h1>
-            <h3>Zero-Waste Corner – Save Food, Support Farmers</h3>
+            <h3>Your agricultural marketplace cart</h3>
         </header>
 
         <main>
-            <h2>AgriCart</h2>
+            <h2>Your Cart</h2>
+            <p id="cart-status" role="status" aria-live="polite">Loading your cart…</p>
 
             <div class="cart-container">
 
@@ -199,17 +208,18 @@
 
             </div>
             <div class="payment">
-                <h3 class="text-end">Total Amount: ₹<span id="total-amount">0</span></h3>
-                <button class="payment-btn" onclick="checkout()">
-                    Proceed To Payment
+                <h3 class="text-end">Estimated Total: <span id="total-amount">₹0.00</span></h3>
+                <button class="payment-btn" type="button" disabled title="Payment integration is not yet available">
+                    Payment Coming Soon
                 </button>
+                <p>Online checkout is not available yet. No payment will be collected.</p>
             </div>
 
 
         </main>
 
         <footer class="footer">
-            &copy; 2025 AgriConnect. All rights reserved.
+            &copy; 2026 AgriBazaar.
         </footer>
     </div>
     <script src="js/Cart.js"></script>

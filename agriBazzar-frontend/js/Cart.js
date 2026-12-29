@@ -1,203 +1,160 @@
-// Set window.AGRIGRO_API_BASE_URL before loading this script in production.
+// Set window.AGRIGRO_API_BASE_URL before this script for hosted deployments.
 const cartApiBase = (window.AGRIGRO_API_BASE_URL || 'http://localhost:8083').replace(/\/$/, '');
+const currency = new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR'});
+let currentCart = null;
+let busy = false;
+
+function cartMessage(message) {
+  const status = document.getElementById('cart-status');
+  if (status) status.textContent = message;
+}
 function cartFetch(path, options = {}) {
-    const jwt = localStorage.getItem('jwt');
-    if (!jwt) return Promise.reject(new Error('Login required'));
-    return fetch(cartApiBase + path, {
-        ...options,
-        headers: { ...options.headers, Authorization: `Bearer ${jwt}` }
-    }).then(response => {
-        if (!response.ok) throw new Error(`Cart API failed: ${response.status}`);
-        return response;
-    });
+  const token = localStorage.getItem('jwt');
+  if (!token) return Promise.reject(new Error('Please log in to use your cart.'));
+  return fetch(cartApiBase + path, {
+    ...options,
+    headers: {...options.headers, Authorization: 'Bearer ' + token}
+  }).then(response => {
+    if (!response.ok) throw new Error(response.status === 401 || response.status === 403
+      ? 'Your session is not authorized. Please sign in again.'
+      : 'Cart request failed (HTTP ' + response.status + ').');
+    return response;
+  });
 }
-
-// User ID is now retrieved dynamically from localStorage
-// const userId = 1;
-
-async function fetchCartByUserId(userId) {
-    const response = await cartFetch(`/api/cart/${userId}`);
-    const cart = await response.json();
-    return cart;
+function getUserId() {
+  const id = localStorage.getItem('userId');
+  if (!id || !/^\d+$/.test(id)) throw new Error('Please log in to use your cart.');
+  return id;
 }
-
-async function loadCart() {
-    // Get user ID from localStorage
-    const userId = localStorage.getItem("userId");
-    
-    // If no user ID is found, we can't load the cart
-    if (!userId) {
-        console.error("User not logged in. Cannot load cart.");
-        return;
-    }
-    
-    const cartItemsElement = document.getElementById("cart-items");
-    if (!cartItemsElement) return;
-
-    try {
-        const cart = await fetchCartByUserId(userId);
-
-        let totalAmount = 0;
-        cartItemsElement.innerHTML = "";
-
-        const cartItems = cart.items || [];
-
-        cartItems.forEach(item => {
-            const product = item.product;
-            const quantity = item.quantity;
-            const itemTotal = product.price * quantity;
-            totalAmount += itemTotal;
-
-            cartItemsElement.innerHTML += `
-                <tr>
-                    <td><img src="${product.imageUrl}" alt="${product.name}" width="100" height="100"></td>
-                    <td>${product.name}</td>
-                    <td>₹${product.price}</td>
-                    <td>
-                        <button class="changequantity" onClick="changeQuantity(${item.id},-1)">-</button>
-                        ${item.quantity}
-                        <button class="changequantity" onClick="changeQuantity(${item.id},1)">+</button>
-                    </td>
-                    <td>₹${itemTotal}</td>
-                    <td><button class="remove" onclick="removeFromCart(${item.id})">X</button></td>
-                </tr>
-            `;
-        });
-
-        document.getElementById("total-amount").innerText = `${totalAmount}`;
-        console.log(cartItems.length);
-        count = cartItems.length;
-        updateCartBadge();
-    } catch (error) {
-        console.error("Failed to load cart", error);
-    }
+async function fetchCartByUserId(id) {
+  const response = await cartFetch('/api/cart/' + encodeURIComponent(id));
+  return response.json();
 }
-
-async function changeQuantity(itemId, delta) {
-    // Get user ID from localStorage
-    const userId = localStorage.getItem("userId");
-    
-    // If no user ID is found, we can't update the cart
-    if (!userId) {
-        console.error("User not logged in. Cannot update cart.");
-        return;
-    }
-    
-    const cart = await fetchCartByUserId(userId);
-    const cartItems = cart.items || [];
-    const alreadyInCart = cartItems.find(item => item.id === itemId);
-    if (!alreadyInCart) return;
-    const newQuantity = alreadyInCart.quantity + delta;
-
-    if(newQuantity<1){
-        await removeFromCart(itemId);
-        return;
-    }
-
-    const updatedItem = {
-        id: alreadyInCart.id,
-        quantity: alreadyInCart.quantity + delta,
-        product: alreadyInCart.product,
-        cart: { id: cart.id }
-    }
-    await cartFetch(`/api/cart-items/update/${alreadyInCart.id}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(updatedItem)
-    });
-
-    loadCart();
-    updateCartBadge();
-
-}
-
-async function addToCart(productId) {
-    // Get user ID from localStorage
-    const userId = localStorage.getItem("userId");
-    
-    // If no user ID is found, we can't add to cart
-    if (!userId) {
-        console.error("User not logged in. Cannot add to cart.");
-        return;
-    }
-    
-    const cart = await fetchCartByUserId(userId);
-    const cartItems = cart.items || [];
-    const alreadyInCart = cartItems.find(item => item.product.id === productId);
-
-    if (alreadyInCart) {
-        const updatedItem = {
-            id: alreadyInCart.id,
-            quantity: alreadyInCart.quantity + 1,
-            product: alreadyInCart.product,
-            cart: { id: cart.id }
-        }
-        await cartFetch(`/api/cart-items/update/${alreadyInCart.id}`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(updatedItem)
-        });
+function renderCart(cart) {
+  currentCart = cart;
+  const body = document.getElementById('cart-items');
+  body.replaceChildren();
+  let total = 0;
+  const items = Array.isArray(cart.items) ? cart.items : [];
+  for (const item of items) {
+    const product = item.product || {};
+    const qty = Number(item.quantity);
+    const price = Number(product.price);
+    const lineTotal = Number.isFinite(qty) && Number.isFinite(price) ? qty * price : 0;
+    total += lineTotal;
+    const row = document.createElement('tr');
+    const imageCell = row.insertCell();
+    const url = product.imageUrl || product.imageURL;
+    if (typeof url === 'string' && /^(https?:\/\/|\/)/i.test(url)) {
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = String(product.name || 'Product');
+      img.width = 76;
+      img.height = 76;
+      img.loading = 'lazy';
+      imageCell.append(img);
     } else {
-        try {
-            await cartFetch(`/api/cart/add/${userId}?productId=${productId}&quantity=1`, {
-                method: "POST"
-            });
-
-        } catch (error) {
-            console.error("Failed to add to cart", error);
-        }
+      imageCell.textContent = '🌿';
     }
-    loadCart();
-    updateCartBadge();
-
+    row.insertCell().textContent = String(product.name || 'Product');
+    row.insertCell().textContent = Number.isFinite(price) ? currency.format(price) : '—';
+    const quantityCell = row.insertCell();
+    const decrease = document.createElement('button');
+    decrease.className = 'changequantity';
+    decrease.type = 'button';
+    decrease.textContent = '−';
+    decrease.setAttribute('aria-label', 'Decrease ' + String(product.name || 'product') + ' quantity');
+    decrease.addEventListener('click', () => changeQuantity(item.id, -1));
+    const count = document.createElement('span');
+    count.className = 'quantity-value';
+    count.textContent = String(item.quantity);
+    const increase = document.createElement('button');
+    increase.className = 'changequantity';
+    increase.type = 'button';
+    increase.textContent = '+';
+    increase.setAttribute('aria-label', 'Increase ' + String(product.name || 'product') + ' quantity');
+    increase.addEventListener('click', () => changeQuantity(item.id, 1));
+    quantityCell.append(decrease, count, increase);
+    row.insertCell().textContent = currency.format(lineTotal);
+    const removeCell = row.insertCell();
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove';
+    remove.textContent = 'Remove';
+    remove.addEventListener('click', () => removeFromCart(item.id));
+    removeCell.append(remove);
+    body.append(row);
+  }
+  document.getElementById('total-amount').textContent = currency.format(total);
+  cartMessage(items.length ? items.length + ' item(s) in your cart.' : 'Your cart is empty. Browse products to get started.');
+  const badge = document.querySelector('.cart-badge');
+  if (badge) badge.textContent = String(items.length);
 }
-
+async function loadCart() {
+  try {
+    const cart = await fetchCartByUserId(getUserId());
+    renderCart(cart);
+  } catch (error) {
+    console.error('Cart loading failed:', error);
+    currentCart = null;
+    document.getElementById('cart-items')?.replaceChildren();
+    document.getElementById('total-amount').textContent = currency.format(0);
+    cartMessage(error.message);
+  }
+}
+async function mutateCart(operation) {
+  if (busy) return;
+  busy = true;
+  cartMessage('Updating your cart…');
+  try {
+    await operation();
+    await loadCart();
+  } catch (error) {
+    console.error('Cart update failed:', error);
+    cartMessage(error.message);
+  } finally {
+    busy = false;
+  }
+}
+async function changeQuantity(itemId, delta) {
+  await mutateCart(async () => {
+    const item = currentCart?.items?.find(entry => Number(entry.id) === Number(itemId));
+    if (!item) throw new Error('Cart item not found. Refresh your cart.');
+    const next = Number(item.quantity) + delta;
+    if (next < 1) {
+      await cartFetch('/api/cart/remove/' + encodeURIComponent(itemId), {method:'DELETE'});
+    } else {
+      await cartFetch('/api/cart-items/update/' + encodeURIComponent(itemId), {
+        method:'PUT',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({quantity:next})
+      });
+    }
+  });
+}
 async function removeFromCart(itemId) {
-    try {
-        await cartFetch(`/api/cart/remove/${itemId}`, {
-            method: "DELETE"
-        });
-        loadCart();
-    } catch (error) {
-        console.error("Failed to remove from cart", error);
-    }
+  await mutateCart(() => cartFetch('/api/cart/remove/' + encodeURIComponent(itemId), {method:'DELETE'}));
 }
-
-async function updateCartBadge() {
-    // Get user ID from localStorage
-    const userId = localStorage.getItem("userId");
-    
-    // If no user ID is found, we can't update the cart badge
-    if (!userId) {
-        console.error("User not logged in. Cannot update cart badge.");
-        return;
-    }
-    
-    const badge = document.querySelector(".cart-badge");
+async function addToCart(productId) {
+  await mutateCart(async () => {
+    const userId = getUserId();
     const cart = await fetchCartByUserId(userId);
-    const cartItems = cart.items || [];
-
-    if (badge) badge.innerText = cartItems.length;
-}
-
-
-
-
-document.addEventListener("DOMContentLoaded", () => {
-    // Check if user is logged in before loading cart
-    const userId = localStorage.getItem("userId");
-    if (!userId) {
-        console.error("User not logged in. Please log in to view your cart.");
-        // Optionally, redirect to login page
-        // window.location.href = "login.html";
-        return;
+    const item = (cart.items || []).find(entry => Number(entry.product?.id) === Number(productId));
+    if (item) {
+      await cartFetch('/api/cart-items/update/' + encodeURIComponent(item.id), {
+        method:'PUT',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({quantity:Number(item.quantity) + 1})
+      });
+    } else {
+      await cartFetch('/api/cart/add/' + encodeURIComponent(userId) +
+        '?productId=' + encodeURIComponent(productId) + '&quantity=1', {method:'POST'});
     }
-    
-    loadCart();
-    updateCartBadge();
-
-});
+  });
+}
+async function updateCartBadge() {
+  try {
+    const cart = await fetchCartByUserId(getUserId());
+    const badge = document.querySelector('.cart-badge');
+    if (badge) badge.textContent = String((cart.items || []).length);
+  } catch (error) { console.warn('Cart badge unavailable:', error.message); }
+}
+document.addEventListener('DOMContentLoaded', loadCart);
