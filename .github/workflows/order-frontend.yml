@@ -37,6 +37,9 @@ jobs:
           cache: npm
           cache-dependency-path: admin-dashboard/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - run: npm test -- --watchAll=false --runInBand --testPathPattern=adminApi.test.js
+        env:
+          CI: 'true'
       - run: npm run build
         env:
           CI: 'false'

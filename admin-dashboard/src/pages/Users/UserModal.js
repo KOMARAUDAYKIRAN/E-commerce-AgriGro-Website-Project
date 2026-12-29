@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 
 const UserModal = ({ user, onSave, onClose }) => {
   const [formData, setFormData] = useState({
-    name: '',
+    username: '',
     email: '',
     password: '',
     role: 'BUYER'
@@ -13,7 +13,7 @@ const UserModal = ({ user, onSave, onClose }) => {
   useEffect(() => {
     if (user) {
       setFormData({
-        name: user.name || '',
+        username: user.username || '',
         email: user.email || '',
         password: '', // Don't show existing password
         role: user.role || 'BUYER'
@@ -24,8 +24,8 @@ const UserModal = ({ user, onSave, onClose }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!formData.name.trim()) {
-      setError('Name is required');
+    if (!formData.username.trim()) {
+      setError('Username is required');
       return;
     }
     
@@ -34,8 +34,8 @@ const UserModal = ({ user, onSave, onClose }) => {
       return;
     }
 
-    if (!user && !formData.password.trim()) {
-      setError('Password is required for new users');
+    if ((!user || formData.password) && (formData.password.length<12 || new TextEncoder().encode(formData.password).length>72)) {
+      setError('Use at least 12 characters and no more than 72 UTF-8 bytes');
       return;
     }
 
@@ -44,7 +44,7 @@ const UserModal = ({ user, onSave, onClose }) => {
       setError(null);
       
       const userData = { ...formData };
-      if (user && !formData.password.trim()) {
+      if (user && !formData.password) {
         // Don't update password if it's empty for existing users
         delete userData.password;
       }
@@ -72,7 +72,7 @@ const UserModal = ({ user, onSave, onClose }) => {
           <h2 className="modal-title">
             {user ? 'Edit User' : 'Add New User'}
           </h2>
-          <button className="modal-close" onClick={onClose}>
+          <button type="button" className="modal-close" aria-label="Close" disabled={loading} onClick={onClose}>
             ×
           </button>
         </div>
@@ -81,12 +81,12 @@ const UserModal = ({ user, onSave, onClose }) => {
           {error && <div className="error">{error}</div>}
           
           <div className="form-group">
-            <label className="form-label">Full Name</label>
+            <label className="form-label">Username</label>
             <input
               type="text"
-              name="name"
+              name="username" minLength={3} maxLength={100} autoComplete="username"
               className="form-input"
-              value={formData.name}
+              value={formData.username}
               onChange={handleChange}
               required
             />
@@ -110,7 +110,7 @@ const UserModal = ({ user, onSave, onClose }) => {
             </label>
             <input
               type="password"
-              name="password"
+              name="password" autoComplete="new-password"
               className="form-input"
               value={formData.password}
               onChange={handleChange}
@@ -129,7 +129,6 @@ const UserModal = ({ user, onSave, onClose }) => {
             >
               <option value="BUYER">Buyer</option>
               <option value="FARMER">Farmer</option>
-              <option value="ADMIN">Admin</option>
             </select>
           </div>
 

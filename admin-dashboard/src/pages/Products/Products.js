@@ -10,6 +10,8 @@ const Products = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [notice,setNotice] = useState('');
+  const [deleting,setDeleting] = useState(null);
 
   useEffect(() => {
     fetchProducts();
@@ -18,10 +20,10 @@ const Products = () => {
   const fetchProducts = async () => {
     try {
       setLoading(true);
+      setError(null);
       const response = await productAPI.getAllProducts();
       setProducts(response.data);
     } catch (err) {
-      console.error('Error fetching products:', err);
       setError('Failed to load products');
     } finally {
       setLoading(false);
@@ -38,33 +40,35 @@ const Products = () => {
     setShowModal(true);
   };
 
-  const handleDeleteProduct = async (id) => {
-    if (window.confirm('Are you sure you want to delete this product?')) {
-      try {
-        await productAPI.deleteProduct(id);
-        setProducts(products.filter(product => product.id !== id));
-      } catch (err) {
-        console.error('Error deleting product:', err);
-        alert('Failed to delete product');
-      }
-    }
+  const handleDeleteProduct = async (product) => {
+    if (deleting !== null || !window.confirm('Permanently delete "' + product.name + '"? Linked products cannot be deleted.')) return;
+    setDeleting(product.id);
+    setNotice('');
+    try {
+      await productAPI.deleteProduct(product.id,product.version);
+      setProducts(previous=>previous.filter(item=>item.id!==product.id));
+      setNotice('Product deleted.');
+    } catch (err) {
+      await fetchProducts();
+      setNotice(err.response?.status===409?'Product changed or is linked to existing purchases or carts. Review current stock; set stock to zero instead if needed.':'Delete could not be confirmed. Review the refreshed list.');
+    } finally {setDeleting(null);}
   };
 
   const handleSaveProduct = async (productData) => {
     try {
       if (editingProduct) {
-        const response = await productAPI.updateProduct(editingProduct.id, productData);
-        setProducts(products.map(product => 
+        const response = await productAPI.updateProduct(editingProduct.id, {...productData,expectedVersion:editingProduct.version});
+        setProducts(previous=>previous.map(product => 
           product.id === editingProduct.id ? response.data : product
         ));
       } else {
         const response = await productAPI.createProduct(productData);
-        setProducts([...products, response.data]);
+        setProducts(previous=>[response.data,...previous]);
       }
       setShowModal(false);
+      setNotice('Product saved.');
     } catch (err) {
-      console.error('Error saving product:', err);
-      throw new Error('Failed to save product');
+      throw new Error(err.response?.status===409 ? 'Product changed. Cancel and refresh to review current stock before saving.' : err.response?.status===400 ? 'Check required fields, price, stock and image URL.' : 'Product save could not be confirmed. Refresh before retrying.');
     }
   };
 
@@ -78,16 +82,17 @@ const Products = () => {
   }
 
   if (error) {
-    return <div className="error">{error}</div>;
+    return <div className="error">{error} <button className="btn" onClick={fetchProducts}>Retry</button></div>;
   }
 
   return (
     <div className="products-page">
       <div className="page-header">
         <h1 className="page-title">Products</h1>
-        <p className="page-subtitle">Demo product catalog — changes are not saved to the backend</p>
+        <p className="page-subtitle">Manage live catalog details, prices and stock.</p>
       </div>
 
+      {notice && <p role="status">{notice}</p>}
       <div className="actions-bar">
         <input
           type="text"
@@ -96,7 +101,8 @@ const Products = () => {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-        <button className="btn btn-primary" onClick={handleAddProduct}>
+        <button className="btn" onClick={fetchProducts} disabled={deleting!==null}>Refresh</button>
+        <button className="btn btn-primary" onClick={handleAddProduct} disabled={deleting!==null}>
           Add Product
         </button>
       </div>
@@ -128,15 +134,15 @@ const Products = () => {
                     <div className="action-buttons">
                       <button
                         className="btn btn-secondary btn-small"
-                        onClick={() => handleEditProduct(product)}
+                        onClick={() => handleEditProduct(product)} disabled={deleting!==null}
                       >
                         Edit
                       </button>
                       <button
                         className="btn btn-danger btn-small"
-                        onClick={() => handleDeleteProduct(product.id)}
+                        onClick={() => handleDeleteProduct(product)} disabled={deleting!==null}
                       >
-                        Delete
+                        {deleting===product.id?'Deleting…':'Delete'}
                       </button>
                     </div>
                   </td>

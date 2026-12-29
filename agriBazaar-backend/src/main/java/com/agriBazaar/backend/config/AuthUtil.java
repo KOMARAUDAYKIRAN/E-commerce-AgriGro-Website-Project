@@ -28,19 +28,14 @@ public class AuthUtil {
         return Jwts.builder()
                 .subject(user.getUsername())
                 .claim("userId",user.getId().toString())
+                .claim("authVersion",user.getAuthVersion())
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expirationMs))
                 .signWith(getSecretKey())
                 .compact();
     }
 
-    public String getUsernameFromToken(String header){
-        Claims claims=Jwts.parser()
-                .verifyWith(getSecretKey())
-                .build()
-                .parseSignedClaims(header)
-                .getPayload();
-
-        return claims.getSubject();
+    public Claims parseToken(String token) {
+        return Jwts.parser().verifyWith(getSecretKey()).build().parseSignedClaims(token).getPayload();
     }
 }

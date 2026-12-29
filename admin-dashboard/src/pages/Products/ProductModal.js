@@ -5,7 +5,8 @@ const ProductModal = ({ product, onSave, onClose }) => {
     name: '',
     description: '',
     price: 0,
-    stock: 0
+    stock: 0,
+    imageUrl: ''
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -16,7 +17,8 @@ const ProductModal = ({ product, onSave, onClose }) => {
         name: product.name || '',
         description: product.description || '',
         price: product.price || 0,
-        stock: product.stock || 0
+        stock: product.stock || 0,
+        imageUrl: product.imageUrl || ''
       });
     }
   }, [product]);
@@ -29,15 +31,15 @@ const ProductModal = ({ product, onSave, onClose }) => {
       return;
     }
     
-    if (formData.price <= 0) {
-      setError('Price must be greater than 0');
+    if (!Number.isFinite(Number(formData.price)) || Number(formData.price) < 0 || !Number.isInteger(Number(formData.stock)) || Number(formData.stock) < 0) {
+      setError('Price and whole-number stock must be nonnegative');
       return;
     }
 
     try {
       setLoading(true);
       setError(null);
-      await onSave(formData);
+      await onSave({...formData,price:String(formData.price),stock:Number(formData.stock)});
     } catch (err) {
       setError(err.message || 'Failed to save product');
     } finally {
@@ -49,7 +51,7 @@ const ProductModal = ({ product, onSave, onClose }) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: name === 'price' || name === 'stock' ? Number(value) : value
+      [name]: value
     }));
   };
 
@@ -60,7 +62,7 @@ const ProductModal = ({ product, onSave, onClose }) => {
           <h2 className="modal-title">
             {product ? 'Edit Product' : 'Add New Product'}
           </h2>
-          <button className="modal-close" onClick={onClose}>
+          <button type="button" className="modal-close" onClick={onClose} disabled={loading} aria-label="Close">
             ×
           </button>
         </div>
@@ -72,7 +74,7 @@ const ProductModal = ({ product, onSave, onClose }) => {
             <label className="form-label">Product Name</label>
             <input
               type="text"
-              name="name"
+              name="name" maxLength={255}
               className="form-input"
               value={formData.name}
               onChange={handleChange}
@@ -83,7 +85,7 @@ const ProductModal = ({ product, onSave, onClose }) => {
           <div className="form-group">
             <label className="form-label">Description</label>
             <textarea
-              name="description"
+              name="description" maxLength={255}
               className="form-input"
               rows="3"
               value={formData.description}
@@ -101,7 +103,7 @@ const ProductModal = ({ product, onSave, onClose }) => {
               value={formData.price}
               onChange={handleChange}
               min="0"
-              step="0.01"
+              step="0.01" max="9999999999.99"
               required
             />
           </div>
@@ -110,7 +112,7 @@ const ProductModal = ({ product, onSave, onClose }) => {
             <label className="form-label">Stock Quantity</label>
             <input
               type="number"
-              name="stock"
+              name="stock" step="1" max="2147483647"
               className="form-input"
               value={formData.stock}
               onChange={handleChange}
@@ -119,6 +121,10 @@ const ProductModal = ({ product, onSave, onClose }) => {
             />
           </div>
 
+          <div className="form-group">
+            <label className="form-label" htmlFor="product-image">Image URL (optional)</label>
+            <input id="product-image" name="imageUrl" className="form-input" maxLength={255} value={formData.imageUrl} onChange={handleChange} placeholder="https://… or /uploads/…"/>
+          </div>
           <div className="form-actions">
             <button
               type="button"

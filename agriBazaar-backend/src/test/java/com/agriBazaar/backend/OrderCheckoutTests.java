@@ -150,6 +150,18 @@ class OrderCheckoutTests {
     }
 
     @Test
+    void concurrentBuyersBothSucceedWhenStockIsSufficient() throws Exception {
+        User first = buyer();
+        User second = buyer();
+        Product product = product(2, 10);
+        carts.addItemToCart(first.getId(), product.getId(), 1);
+        carts.addItemToCart(second.getId(), product.getId(), 1);
+        assertEquals(2, race(first, second, request(product, 1, "10.00")));
+        assertEquals(0, stock(product));
+        assertEquals(0, cartCount(first) + cartCount(second));
+    }
+
+    @Test
     void duplicateCheckoutOfSameCartSucceedsOnlyOnce() throws Exception {
         User user = buyer();
         Product product = product(5, 10);

@@ -1,6 +1,9 @@
 package com.agriBazaar.backend.controllers;
 
 import com.agriBazaar.backend.entities.Product;
+import com.agriBazaar.backend.dto.ProductWriteRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import com.agriBazaar.backend.repositories.ProductRepository;
 import com.agriBazaar.backend.repositories.UserRepository;
 import com.agriBazaar.backend.services.ProductService;
@@ -38,7 +41,8 @@ public class ProductController {
     private UserRepository userRepository;
 
     @PostMapping
-    public Product addProduct(@RequestBody Product product, Authentication authentication) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public Product addProduct(@Valid @RequestBody ProductWriteRequest product, Authentication authentication) {
         requireAdmin(authentication);
         return productService.addProduct(product);
     }
@@ -56,15 +60,15 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
-    public Product updateProduct(@PathVariable Long id, @RequestBody Product updatedProduct, Authentication authentication) {
+    public Product updateProduct(@PathVariable Long id, @Valid @RequestBody ProductWriteRequest updatedProduct, Authentication authentication) {
         requireAdmin(authentication);
         return productService.updateProduct(id, updatedProduct);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long id, Authentication authentication) {
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id, @RequestParam Long expectedVersion, Authentication authentication) {
         requireAdmin(authentication);
-        productService.deleteProduct(id);
+        productService.deleteProduct(id, expectedVersion);
         return ResponseEntity.noContent().build();
     }
 

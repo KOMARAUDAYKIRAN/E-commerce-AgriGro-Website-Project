@@ -5,8 +5,9 @@ and apply unapplied migrations in order to the same database used by the backend
 
 1. `001-order-lines.sql` (order snapshot table)
 2. `002-order-status.sql` (persistent fulfillment status and last update time)
+3. `003-admin-management.sql` (account status/session version, unique username, product version)
 
-Apply each only once; migration 002 alters the existing orders table.
+Apply each only once. Before applying 003, run its duplicate-username precheck and resolve any conflicting accounts without deleting history. All users must sign in again after upgrading: older JWTs lack an authentication version.
 The application defaults to Hibernate schema validation; it will not create this
 table automatically. Fresh throwaway test databases use `JPA_DDL_AUTO=create-drop`.
 Do not use create-drop on production data.
@@ -33,3 +34,9 @@ with quantity one. No payment gateway is implemented.
   `{"expectedStatus":"pending","status":"processing"}`. The persisted transitions are pending → processing → shipped → delivered only. A stale or invalid transition is HTTP 409. Unknown legacy orders and delivered orders are not editable. Payment remains separate and unpaid; a fulfillment update never records payment.
 
 Use an existing securely provisioned ADMIN account to sign in to the admin order console. Do not create public admin signup or commit account credentials.
+
+## Admin product and user management
+
+Product POST/PUT accept name, description, price (max two decimals), stock and optional imageUrl. PUT requires expectedVersion from the product response. DELETE requires expectedVersion as a query parameter; linked products return 409 instead of deleting order/cart data. Stock updates from checkout also advance the product version.
+
+User admin POST/PUT use username, email, role (BUYER/FARMER), optional password on update, and expectedVersion on update. PUT /api/users/{id}/status accepts blocked and expectedVersion. Account updates and block/unblock invalidate previous JWTs. Existing ADMIN accounts cannot be changed or created via these endpoints. Permanent user deletion is intentionally disabled; blocking preserves history. No password or nested entity graph is returned by user management.

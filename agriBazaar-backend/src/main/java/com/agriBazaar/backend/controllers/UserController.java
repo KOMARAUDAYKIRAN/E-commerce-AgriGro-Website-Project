@@ -1,57 +1,67 @@
 package com.agriBazaar.backend.controllers;
 
+import com.agriBazaar.backend.dto.*;
 import com.agriBazaar.backend.entities.User;
 import com.agriBazaar.backend.services.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/users")
 public class UserController {
-
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
 
     @PostMapping
-    public User registerUser(@RequestBody User user, Authentication authentication) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public UserAdminResponse registerUser(@Valid @RequestBody UserAdminRequest user, Authentication authentication) {
         requireAdmin(authentication);
         return userService.registerUser(user);
     }
 
     @GetMapping
-    public List<User> getAllUsers(Authentication authentication) {
+    public List<UserAdminResponse> getAllUsers(Authentication authentication) {
         requireAdmin(authentication);
         return userService.getAllUsers();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id, Authentication authentication) {
+    public ResponseEntity<UserAdminResponse> getUserById(@PathVariable Long id, Authentication authentication) {
         requireAdmin(authentication);
-        return userService.getUserById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return userService.getUserById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{id}")
-    public User updateUser(@PathVariable Long id, @RequestBody User updatedUser, Authentication authentication) {
+    public UserAdminResponse updateUser(@PathVariable Long id, @Valid @RequestBody UserAdminRequest user, Authentication authentication) {
         requireAdmin(authentication);
-        return userService.updateUser(id, updatedUser);
+        return userService.updateUser(id, user);
+    }
+
+    @PutMapping("/{id}/status")
+    public UserAdminResponse updateStatus(@PathVariable Long id, @Valid @RequestBody UserStatusRequest request, Authentication authentication) {
+        requireAdmin(authentication);
+        return userService.setBlocked(id, request);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long id, Authentication authentication) {
+    public void deleteUser(@PathVariable Long id, Authentication authentication) {
         requireAdmin(authentication);
-        userService.deleteUser(id);
-        return ResponseEntity.noContent().build();
+        // Prevent cascading deletion of bids, auctions, cart data and historical account links.
+        throw new ResponseStatusException(HttpStatus.CONFLICT,"Use account blocking instead of permanent deletion");
     }
+
     private void requireAdmin(Authentication authentication) {
         if (authentication == null || !(authentication.getPrincipal() instanceof User actor)
-                || !"ADMIN".equalsIgnoreCase(actor.getRole()))
+                || actor.isBlocked() || !"ADMIN".equalsIgnoreCase(actor.getRole())) {
             throw new AccessDeniedException("Admin access required");
+        }
     }
 }
