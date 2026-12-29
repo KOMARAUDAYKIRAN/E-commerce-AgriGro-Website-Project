@@ -24,6 +24,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final AuthUtil authUtil;
     private final UserRepository userRepository;
+    private final AdminHostPolicy adminHostPolicy;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -46,7 +47,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (version != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 User user = userRepository.findById(userId).orElse(null);
                 if (user != null && !user.isBlocked() && user.getAuthVersion() == version
-                        && user.getUsername().equals(claims.getSubject())) {
+                        && user.getUsername().equals(claims.getSubject())
+                        && adminHostPolicy.permits(user, request.getServerName())) {
                     var authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }

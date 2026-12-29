@@ -43,6 +43,10 @@ docker compose down
 
 Do not use `down -v` unless you deliberately want to erase the database and upload volumes of a disposable instance.
 
+## Preparing a public host
+
+The optional public Compose overlay adds a TLS reverse proxy, private application ports, separate customer/admin hostnames, admin network and hostname restrictions, configuration preflight and backup/recovery tooling. Follow [PUBLIC_LAUNCH.md](PUBLIC_LAUNCH.md) before deploying. The repo does not create an actual VPS or domain. The local staging setup remains the default.
+
 ## Existing installations and local development
 
 See [Deployment readiness](DEPLOYMENT_READINESS.md) for a new database, existing migrations, secrets, TLS, backups, account provisioning, smoke testing, and deployment limitations. See [manual migrations](agriBazaar-backend/manual-migrations/README.md) for schema setup. For Java/React development, use Java 21, Maven, Node 22 and MySQL 8.4. The historical Windows demo scripts and JSP pages are not the deployment path.

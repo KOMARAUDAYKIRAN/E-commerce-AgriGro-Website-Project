@@ -1,6 +1,6 @@
 # Deployment readiness and operations
 
-This is a **local/staging deployment candidate**, not a production launch. The Compose package builds the Java API, static customer pages and React admin interface, initializes an empty MySQL 8.4 database with an explicit SQL baseline, and runs the API with Hibernate **validate**. MySQL and uploaded images persist in named volumes. Only the gateway's two loopback ports are published.
+For the optional TLS/public overlay and recovery procedures, see [PUBLIC_LAUNCH.md](PUBLIC_LAUNCH.md). The default Compose setup remains a **local/staging deployment candidate**, not a production launch. The Compose package builds the Java API, static customer pages and React admin interface, initializes an empty MySQL 8.4 database with an explicit SQL baseline, and runs the API with Hibernate **validate**. MySQL and uploaded images persist in named volumes. Only the gateway's two loopback ports are published.
 
 ## New installation
 
@@ -26,7 +26,7 @@ This is a **local/staging deployment candidate**, not a production launch. The C
 
 ## Deployment security and launch checklist
 
-- The Compose ports are loopback-only HTTP. **Do not expose them directly to the Internet.** Set up an external TLS reverse proxy or managed ingress with valid certificates; use separate customer and admin hostnames, port 8080 and 8081 as their upstreams, and HTTPS-only access. Add HSTS at the TLS layer only after correct HTTPS configuration. Restrict admin ingress via trusted access controls when feasible.
+- The Compose ports are loopback-only HTTP. **Do not expose them directly to the Internet.** Use the optional reviewed public overlay or set up an external TLS reverse proxy/managed ingress with valid certificates; use separate customer and admin hostnames, port 8080 and 8081 as their upstreams, and HTTPS-only access. Add HSTS at the TLS layer only after correct HTTPS configuration. Restrict admin ingress via trusted access controls when feasible.
 - Set `CORS_ALLOWED_ORIGINS` to exact actual HTTP(S) origins (no paths, no wildcards). Customer static configuration supports a trusted explicit `window.AGRIGRO_API_BASE_URL` before `js/api-config.js`; deployed default is same origin. Standalone React builds set `REACT_APP_API_BASE_URL`; the gateway build uses `/api`.
 - Gateway auth request limit uses the socket peer (10 requests/minute with a burst of 10). If placed behind a TLS proxy, the peer may be shared by all callers; configure trusted real-IP handling for known proxy addresses or rate limiting at the outer ingress and adjust accordingly. Never blindly trust forwarded headers. Add distributed per-account abuse controls for a public multi-instance deployment. API and DB must stay private; TLS also required for any remote DB path.
 - JWT expiration, signatures, user/block status and account version are checked by the API. Local customer JWTs are still browser-local storage; admin tokens are session storage. This is not a full XSS audit, MFA, account recovery, email verification, or a comprehensive security assessment. Review third-party client assets and dependency/image advisories, upgrade supported packages and pin release image digests before public launch.

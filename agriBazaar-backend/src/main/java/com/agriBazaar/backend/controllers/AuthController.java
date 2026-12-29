@@ -1,5 +1,7 @@
 package com.agriBazaar.backend.controllers;
 
+import com.agriBazaar.backend.config.AdminHostPolicy;
+import jakarta.servlet.http.HttpServletRequest;
 import com.agriBazaar.backend.dto.LoginRequestDto;
 import com.agriBazaar.backend.dto.LoginResponseDto;
 import com.agriBazaar.backend.dto.SignupRequestDto;
@@ -18,11 +20,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
+    private final AdminHostPolicy adminHostPolicy;
 
     @PostMapping("/api/login")
-    public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginRequestDto loginRequestDto){
+    public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginRequestDto loginRequestDto, HttpServletRequest request){
         try{
-            LoginResponseDto responseDto=authService.login(loginRequestDto);
+            LoginResponseDto responseDto=authService.login(loginRequestDto, adminHostPolicy.permitsAdmin(request.getServerName()));
             return new ResponseEntity<>(responseDto,HttpStatus.OK);
         }catch (IllegalArgumentException exception){
             return new ResponseEntity<>(null,HttpStatus.BAD_REQUEST);
