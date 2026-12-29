@@ -12,6 +12,21 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: agribazaar_test
+          MYSQL_USER: agribazaar
+          MYSQL_PASSWORD: test_password_only
+          MYSQL_ROOT_PASSWORD: root_test_password_only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot_test_password_only"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
     defaults:
       run:
         working-directory: agriBazaar-backend
@@ -25,5 +40,9 @@ jobs:
           cache-dependency-path: agriBazaar-backend/pom.xml
       - name: Compile and test
         env:
-          JWT_SECRET: ${{ secrets.JWT_SECRET_TEST }}
+          DATABASE_URL: jdbc:mysql://127.0.0.1:3306/agribazaar_test
+          DATABASE_USERNAME: agribazaar
+          DATABASE_PASSWORD: test_password_only
+          JPA_DDL_AUTO: create-drop
+          JWT_SECRET: ci-only-placeholder-secret-change-in-production-123456
         run: mvn -B -ntp verify
