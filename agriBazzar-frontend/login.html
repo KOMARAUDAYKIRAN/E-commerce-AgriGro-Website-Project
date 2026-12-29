@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
+    <title>Sign in | AgriBazaar</title>
     <!-- Dark Mode CSS -->
     <link rel="stylesheet" href="css/dark-mode.css">
     <style>
@@ -13,7 +13,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
         }
 
@@ -22,7 +22,7 @@
             padding: 20px;
             border-radius: 8px;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            width: 300px;
+            width: min(360px, calc(100vw - 48px));
         }
 
         h2 {
@@ -85,7 +85,8 @@
 </head>
 <body>
 <div class="login-container">
-    <h2>Login</h2>
+    <h2>Welcome back to AgriBazaar</h2>
+    <p style="text-align:center;color:#59665d">Sign in to manage your agricultural marketplace account.</p>
     <form id="login-form">
         <div class="form-group">
             <label for="username">Username</label>
@@ -95,7 +96,7 @@
             <label for="password">Password</label>
             <input type="password" id="password" name="password" required>
         </div>
-        <button type="submit">Login</button>
+        <button type="submit" id="login-submit">Sign in</button>
     </form>
     <div id="error-message" class="error-message" style="display:none;">Invalid username or password!</div>
     <div class="signup-link">
@@ -104,7 +105,7 @@
 </div>
 
 <script>
-    document.getElementById('login-form').addEventListener('submit', function(e) {
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const username = document.getElementById('username').value;
@@ -115,39 +116,33 @@
             password: password
         };
 
-        fetch('http://localhost:8083/api/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(loginData)
-        })
-        .then(response => {
-            if (!response.ok) {
-                document.getElementById('error-message').style.display = 'block';
-                return;
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (data && data.jwt) {
-                // Store the JWT token and user data
-                localStorage.setItem('jwt', data.jwt);
-                localStorage.setItem('userId', data.userId); // If you return the userId in the response
-                localStorage.setItem('username', data.username); // If you return the username in the response
-                localStorage.setItem('userEmail', data.email); // Optional: store email if needed
-
-                // Clear the form values
-                document.getElementById('login-form').reset();
-
-                // Redirect to landing.html
-                window.location.href = 'landing.html';
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            document.getElementById('error-message').style.display = 'block';
-        });
+        const button = document.getElementById('login-submit');
+        const errorMessage = document.getElementById('error-message');
+        button.disabled = true;
+        button.textContent = 'Signing in…';
+        errorMessage.style.display = 'none';
+        try {
+            const apiBase = (window.AGRIGRO_API_BASE_URL || 'http://localhost:8083').replace(/\/$/, '');
+            const response = await fetch(apiBase + '/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(loginData)
+            });
+            if (!response.ok) throw new Error('Sign in failed');
+            const data = await response.json();
+            if (!data.jwt || data.userId == null) throw new Error('Incomplete login response');
+            localStorage.setItem('jwt', data.jwt);
+            localStorage.setItem('userId', String(data.userId));
+            localStorage.setItem('username', data.username || username);
+            document.getElementById('login-form').reset();
+            window.location.href = 'landing.html';
+        } catch (error) {
+            errorMessage.textContent = 'Unable to sign in. Check your credentials or try again later.';
+            errorMessage.style.display = 'block';
+        } finally {
+            button.disabled = false;
+            button.textContent = 'Sign in';
+        }
     });
 </script>
 
