@@ -1,0 +1,71 @@
+name: Public HTTPS and recovery drill
+on:
+  pull_request:
+    paths:
+      - 'agriBazaar-backend/**'
+      - 'agriBazzar-frontend/**'
+      - 'admin-dashboard/**'
+      - 'deploy/**'
+      - 'compose.yaml'
+      - 'compose.public.yaml'
+      - '.github/workflows/public-launch.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'agriBazaar-backend/**'
+      - 'agriBazzar-frontend/**'
+      - 'admin-dashboard/**'
+      - 'deploy/**'
+      - 'compose.yaml'
+      - 'compose.public.yaml'
+      - '.github/workflows/public-launch.yml'
+permissions:
+  contents: read
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      AGRIGRO_LAUNCH_TEST: 'yes'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate launch and recovery tool guards
+        run: python3 -m unittest discover -s deploy -p test_launch_ops.py
+      - name: Prepare two private disposable env files
+        run: |
+          umask 077
+          for file in .env.public-ci .env.restore-ci; do
+            : > "$file"
+            for name in JWT_SECRET MYSQL_PASSWORD MYSQL_ROOT_PASSWORD; do
+              value="$(openssl rand -hex 32)"
+              echo "::add-mask::$value"
+              echo "$name=$value" >> "$file"
+            done
+            printf 'MAIL_HOST=127.0.0.1\nMAIL_PORT=1\n' >> "$file"
+          done
+          cat >> .env.public-ci <<'EOF'
+          CUSTOMER_DOMAIN=shop.agrigro.test
+          ADMIN_DOMAIN=admin.agrigro.test
+          TLS_ISSUER=internal
+          ADMIN_ALLOWED_CIDRS=172.16.0.0/12 127.0.0.0/8 10.0.0.0/8 192.168.0.0/16 ::1/128
+          PUBLIC_CORS_ORIGINS=https://shop.agrigro.test:18443,https://admin.agrigro.test:18443
+          PUBLIC_BIND_ADDRESS=127.0.0.1
+          PUBLIC_HTTP_PORT=18080
+          PUBLIC_HTTPS_PORT=18443
+          EOF
+      - name: Start isolated internal-CA TLS stack
+        run: docker compose -p agrigropublicci --env-file .env.public-ci -f compose.yaml -f compose.public.yaml up --build -d
+      - name: Verify HTTPS, admin isolation, throttling and recovery
+        run: python3 -u deploy/launch-test.py
+      - name: Inspect test services on failure
+        if: failure()
+        run: |
+          docker compose -p agrigropublicci --env-file .env.public-ci -f compose.yaml -f compose.public.yaml ps || true
+          docker compose -p agrigropublicci --env-file .env.public-ci -f compose.yaml -f compose.public.yaml logs --tail=90 || true
+          docker compose -p agrigro-restore-ci --env-file .env.restore-ci -f compose.yaml logs --tail=90 || true
+      - name: Delete only disposable test stacks and credentials
+        if: always()
+        run: |
+          docker compose -p agrigropublicci --env-file .env.public-ci -f compose.yaml -f compose.public.yaml down -v --remove-orphans || true
+          docker compose -p agrigro-restore-ci --env-file .env.restore-ci -f compose.yaml down -v --remove-orphans || true
+          rm -f .env.public-ci .env.restore-ci

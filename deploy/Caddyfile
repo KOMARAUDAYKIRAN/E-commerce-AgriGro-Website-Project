@@ -1,0 +1,26 @@
+# Use verified domain names and an ACME contact email in public deployment.
+# "internal" is permitted only for the isolated CI HTTPS test.
+{$CUSTOMER_DOMAIN} {
+    tls {$TLS_ISSUER}
+    header Strict-Transport-Security "max-age=300"
+    reverse_proxy gateway:8080 {
+        header_up Host {$CUSTOMER_DOMAIN}
+        header_up X-AgriGro-Client-IP {http.request.remote.host}
+    }
+}
+
+{$ADMIN_DOMAIN} {
+    tls {$TLS_ISSUER}
+    header Strict-Transport-Security "max-age=300"
+    header X-Robots-Tag "noindex, nofollow"
+    @allowed remote_ip {$ADMIN_ALLOWED_CIDRS}
+    handle @allowed {
+        reverse_proxy gateway:8081 {
+            header_up Host {$ADMIN_DOMAIN}
+            header_up X-AgriGro-Client-IP {http.request.remote.host}
+        }
+    }
+    handle {
+        respond "Access denied" 403
+    }
+}

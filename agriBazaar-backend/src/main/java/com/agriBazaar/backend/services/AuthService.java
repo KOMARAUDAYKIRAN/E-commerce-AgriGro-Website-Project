@@ -48,7 +48,7 @@ public class AuthService {
         return new SignupResponseDto(user.getId(), user.getUsername());
     }
 
-    public LoginResponseDto login(LoginRequestDto request) {
+    public LoginResponseDto login(LoginRequestDto request, boolean adminHostAllowed) {
         String password = request.getPassword();
         if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new IllegalArgumentException("Invalid credentials");
@@ -57,7 +57,8 @@ public class AuthService {
         // Do password verification even for unknown/blocked accounts; always return the same failure.
         String hash = user == null ? dummyPasswordHash : user.getPassword();
         boolean valid = passwordEncoder.matches(password, hash);
-        if (user == null || user.isBlocked() || !valid) {
+        if (user == null || user.isBlocked() || !valid
+                || ("ADMIN".equalsIgnoreCase(user.getRole()) && !adminHostAllowed)) {
             throw new IllegalArgumentException("Invalid credentials");
         }
         return new LoginResponseDto(user.getId(), user.getUsername(), authUtil.accessToken(user));

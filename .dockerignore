@@ -9,3 +9,8 @@
 **/*.pem
 **/*.key
 **/uploads
+
+**/backups
+**/agrigro-backup-*
+**/*.sql.gz
+**/.agrigro-backup-*
