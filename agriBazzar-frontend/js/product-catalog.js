@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let products = [];
   const cartStatus = document.getElementById('catalog-cart-status');
   const cartLink = document.getElementById('catalog-cart-link');
-  const authenticated = () => Boolean(localStorage.getItem('jwt') && /^\\d+$/.test(localStorage.getItem('userId') || ''));
+  const authenticated = () => Boolean(localStorage.getItem('jwt') && /^\d+$/.test(localStorage.getItem('userId') || ''));
   if (cartLink) cartLink.hidden = !authenticated();
   const announce = message => { if (cartStatus) cartStatus.textContent = message; };
 
