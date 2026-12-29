@@ -1,7 +1,7 @@
 import axios from 'axios';
-import { mockProducts, mockUsers, mockOrders } from './mockData';
+import { mockProducts, mockUsers } from './mockData';
 
-const API_BASE_URL = 'http://localhost:8080/api';
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8083/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -159,54 +159,7 @@ export const userAPI = {
   },
 };
 
-// Orders API
-export const orderAPI = {
-  getAllOrders: async () => {
-    if (DEMO_MODE) {
-      console.log('📋 Using mock order data');
-      await delay(500);
-      return { data: mockOrders };
-    }
-    return api.get('/orders');
-  },
-  getOrderById: async (id) => {
-    if (DEMO_MODE) {
-      await delay(300);
-      const order = mockOrders.find(o => o.id === parseInt(id));
-      return { data: order };
-    }
-    return api.get(`/orders/${id}`);
-  },
-  placeOrder: async (userId, productIds) => {
-    if (DEMO_MODE) {
-      await delay(500);
-      const newOrder = {
-        id: Date.now(),
-        orderDate: new Date().toISOString().split('T')[0],
-        totalAmount: productIds.length * 300,
-        status: 'pending',
-        userId,
-        products: productIds
-      };
-      mockOrders.push(newOrder);
-      console.log('✅ Order placed in demo mode:', newOrder);
-      return { data: newOrder };
-    }
-    return api.post(`/orders/place?userId=${userId}`, productIds);
-  },
-  updateOrderStatus: async (id, status) => {
-    if (DEMO_MODE) {
-      await delay(500);
-      const index = mockOrders.findIndex(o => o.id === parseInt(id));
-      if (index !== -1) {
-        mockOrders[index].status = status;
-        console.log('✅ Order status updated in demo mode:', mockOrders[index]);
-        return { data: mockOrders[index] };
-      }
-      throw new Error('Order not found');
-    }
-    return api.put(`/orders/${id}/status`, { status });
-  },
-};
+// Orders always use the authenticated live backend, never demo data.
+export { orderAPI } from './orderApi';
 
 export default api;

@@ -7,6 +7,7 @@ const Dashboard = () => {
     totalProducts: 0,
     totalUsers: 0,
     totalOrders: 0,
+    orderValue: 0,
     recentOrders: []
   });
   const [loading, setLoading] = useState(true);
@@ -33,7 +34,8 @@ const Dashboard = () => {
         totalProducts: products.length,
         totalUsers: users.length,
         totalOrders: orders.length,
-        recentOrders: orders.slice(-5).reverse() // Get last 5 orders
+        orderValue: orders.reduce((total,order)=>total+Number(order.totalAmount || 0),0),
+        recentOrders: orders.slice(0,5)
       });
     } catch (err) {
       console.error('Error fetching dashboard data:', err);
@@ -61,19 +63,19 @@ const Dashboard = () => {
       <div className="stats-grid">
         <div className="stat-card">
           <div className="stat-number">{stats.totalProducts}</div>
-          <div className="stat-label">Total Products</div>
+          <div className="stat-label">Demo products</div>
         </div>
         <div className="stat-card">
           <div className="stat-number">{stats.totalUsers}</div>
-          <div className="stat-label">Total Users</div>
+          <div className="stat-label">Demo users</div>
         </div>
         <div className="stat-card">
           <div className="stat-number">{stats.totalOrders}</div>
           <div className="stat-label">Total Orders</div>
         </div>
         <div className="stat-card">
-          <div className="stat-number">₹{stats.totalOrders * 150}</div>
-          <div className="stat-label">Revenue (Est.)</div>
+          <div className="stat-number">{new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(stats.orderValue)}</div>
+          <div className="stat-label">Order value (not revenue)</div>
         </div>
       </div>
 
@@ -95,13 +97,13 @@ const Dashboard = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {stats.recentOrders.map((order, index) => (
-                      <tr key={index}>
-                        <td>#{index + 1}</td>
-                        <td>{new Date().toLocaleDateString()}</td>
+                    {stats.recentOrders.map(order => (
+                      <tr key={order.id}>
+                        <td>#{order.id}</td>
+                        <td>{order.orderDate ? new Date(order.orderDate).toLocaleDateString() : '—'}</td>
                         <td>₹{order.totalAmount || 0}</td>
                         <td>
-                          <span className="status-badge status-pending">Pending</span>
+                          <span className={"status-badge status-"+order.status}>{order.status}</span>
                         </td>
                       </tr>
                     ))}
@@ -125,7 +127,7 @@ const Dashboard = () => {
             <div className="action-grid">
               <button className="action-btn" onClick={() => window.location.href = '/products'}>
                 <span className="action-icon">🌾</span>
-                <span>Manage Products</span>
+                <span>Demo Products</span>
               </button>
               <button className="action-btn" onClick={() => window.location.href = '/orders'}>
                 <span className="action-icon">📦</span>
@@ -133,7 +135,7 @@ const Dashboard = () => {
               </button>
               <button className="action-btn" onClick={() => window.location.href = '/users'}>
                 <span className="action-icon">👥</span>
-                <span>Manage Users</span>
+                <span>Demo Users</span>
               </button>
             </div>
           </div>

@@ -2,6 +2,9 @@ package com.agriBazaar.backend.controllers;
 
 import com.agriBazaar.backend.dto.OrderResponse;
 import com.agriBazaar.backend.dto.CheckoutRequest;
+import com.agriBazaar.backend.dto.OrderHistoryResponse;
+import com.agriBazaar.backend.dto.OrderStatusRequest;
+import java.util.Map;
 import com.agriBazaar.backend.services.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -38,6 +41,26 @@ public class OrderController {
     public List<OrderResponse> getAllOrders(Authentication authentication) {
         requireAdmin(authentication);
         return orderService.getAllOrders();
+    }
+
+    @GetMapping("/me")
+    public OrderHistoryResponse getMyOrders(@RequestParam(defaultValue = "0") int page,
+                                           @RequestParam(defaultValue = "20") int size,
+                                           Authentication authentication) {
+        return orderService.getMyOrders(requireUser(authentication), page, size);
+    }
+
+    @GetMapping("/admin/session")
+    public Map<String, String> adminSession(Authentication authentication) {
+        requireAdmin(authentication);
+        return Map.of("username", requireUser(authentication).getUsername());
+    }
+
+    @PutMapping("/{id}/status")
+    public OrderResponse updateStatus(@PathVariable Long id, @RequestBody OrderStatusRequest request,
+                                      Authentication authentication) {
+        requireAdmin(authentication);
+        return orderService.updateStatus(id, request, requireUser(authentication));
     }
 
     @GetMapping("/{id}")

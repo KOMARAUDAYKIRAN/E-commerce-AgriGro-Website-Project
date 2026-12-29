@@ -123,3 +123,10 @@
     justify-content: center;
   }
 }
+
+.admin-signin{min-height:100vh;display:grid;place-items:center;background:#edf3ea;padding:1rem}
+.admin-signin form{width:min(100%,420px);padding:2rem;background:white;border:1px solid #dae5d6;border-radius:14px;box-shadow:0 10px 35px #1d392812;display:flex;flex-direction:column;gap:.65rem}
+.admin-signin h1{font-size:1.65rem;margin:0;color:#285d37}.admin-signin p{color:#536459;margin:0 0 .8rem}
+.admin-signin input{padding:.7rem;border:1px solid #cbd8ca;border-radius:6px;font:inherit}
+.admin-signin button{margin-top:.7rem;border:0;border-radius:6px;padding:.8rem;color:white;background:#285d37;font:inherit;cursor:pointer}
+.admin-signin button:disabled{opacity:.6}.admin-signin .signin-error{color:#a22323}

@@ -110,7 +110,7 @@ const Users = () => {
     <div className="users-page">
       <div className="page-header">
         <h1 className="page-title">Users</h1>
-        <p className="page-subtitle">Manage registered users and their accounts</p>
+        <p className="page-subtitle">Demo data — changes are not saved to the backend</p>
       </div>
 
       <div className="actions-bar">

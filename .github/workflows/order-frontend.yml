@@ -1,0 +1,42 @@
+name: Order frontend checks
+on:
+  pull_request:
+    paths:
+      - 'agriBazzar-frontend/**'
+      - 'admin-dashboard/**'
+      - '.github/workflows/order-frontend.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'agriBazzar-frontend/**'
+      - 'admin-dashboard/**'
+      - '.github/workflows/order-frontend.yml'
+jobs:
+  customer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check agriBazzar-frontend/js/MyOrders.js
+          node --check agriBazzar-frontend/js/OrderConfirmation.js
+          node --check agriBazzar-frontend/js/Cart.js
+          node --test agriBazzar-frontend/tests/order-history.test.cjs
+  admin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin-dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: admin-dashboard/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+        env:
+          CI: 'false'
