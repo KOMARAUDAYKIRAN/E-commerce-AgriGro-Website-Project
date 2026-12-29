@@ -1,79 +1,134 @@
 package com.agriBazaar.backend.services;
 
-import com.agriBazaar.backend.entities.Order;
-import com.agriBazaar.backend.entities.Product;
-import com.agriBazaar.backend.entities.User;
-import com.agriBazaar.backend.repositories.OrderRepository;
-import com.agriBazaar.backend.repositories.ProductRepository;
-import com.agriBazaar.backend.repositories.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.agriBazaar.backend.dto.CheckoutRequest;
+import com.agriBazaar.backend.dto.OrderResponse;
+import com.agriBazaar.backend.entities.*;
+import com.agriBazaar.backend.repositories.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.HashSet;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.*;
+
 @Service
+@RequiredArgsConstructor
 public class OrderService {
-
-    @Autowired
-    private OrderRepository orderRepository;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private ProductRepository productRepository;
+    private final OrderRepository orderRepository;
+    private final UserRepository userRepository;
+    private final ProductRepository productRepository;
+    private final CartRepository cartRepository;
+    private final EntityManager entityManager;
 
     @Transactional
-    public Order placeOrder(Long userId, List<Long> productIds) {
+    public OrderResponse placeOrder(Long userId, List<Long> productIds) {
         if (productIds == null || productIds.isEmpty() || productIds.stream().anyMatch(id -> id == null || id <= 0)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Valid product IDs are required");
         }
-        if (new HashSet<>(productIds).size() != productIds.size()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Repeated products are not supported by the current order model");
-        }
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-
-        List<Product> products = productRepository.findAllById(productIds);
-
-        if (products.size() != productIds.size()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "One or more products do not exist");
-        }
-        double totalAmount=0.0;
-
-        for(Product product:products){
-            if(product.getStock()<=0) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Product out of stock");
+        Map<Long, Integer> quantities = new TreeMap<>();
+        for (Long id : productIds) {
+            if (quantities.put(id, 1) != null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Use checkout for quantities");
             }
-            product.setStock(product.getStock()-1);
-            productRepository.save(product);
+        }
+        return OrderResponse.from(createOrder(findUser(userId), quantities, null));
+    }
 
-            totalAmount+=product.getPrice();
+    @Transactional
+    public OrderResponse checkout(Long userId, CheckoutRequest request) {
+        if (request == null || request.quantities() == null || request.quantities().isEmpty()
+                || request.expectedTotal() == null || request.expectedTotal().signum() < 0
+                || request.quantities().entrySet().stream().anyMatch(e -> e.getKey() == null
+                    || e.getKey() <= 0 || e.getValue() == null || e.getValue() <= 0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Review your cart before checkout");
+        }
+        // Acquire the same user lock as every cart write before reading the cart.
+        userRepository.lockUserId(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        Cart cart = cartRepository.findByUserId(userId)
+                .orElseThrow(() -> conflict("Cart is empty"));
+        Map<Long, Integer> quantities = new TreeMap<>();
+        for (CartItem item : cart.getItems()) {
+            if (item.getProduct() == null || item.getQuantity() <= 0) throw conflict("Invalid cart item");
+            try {
+                quantities.merge(item.getProduct().getId(), item.getQuantity(), Math::addExact);
+            } catch (ArithmeticException ex) {
+                throw conflict("Cart quantity is too large");
+            }
+        }
+        if (quantities.isEmpty() || !quantities.equals(request.quantities())) {
+            throw conflict("Cart changed. Review it again before placing an order");
         }
 
+        Order order = createOrder(cart.getUser(), quantities, request.expectedTotal());
+        cart.getItems().clear(); // orphan removal; committed atomically with order and stock
+        return OrderResponse.from(order);
+    }
 
+    private User findUser(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    }
+
+    private Order createOrder(User user, Map<Long, Integer> quantities, BigDecimal expectedTotal) {
+        List<Product> products = new ArrayList<>();
+        List<OrderLine> lines = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO.setScale(2);
+        // A stable lock order reduces deadlocks when different carts share products.
+        for (var entry : new TreeMap<>(quantities).entrySet()) {
+            Product product = productRepository.findByIdForUpdate(entry.getKey())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+            // Cart items may already refer to an earlier managed snapshot; refresh under the lock.
+            entityManager.refresh(product, LockModeType.PESSIMISTIC_WRITE);
+            int quantity = entry.getValue();
+            if (product.getStock() < quantity) throw conflict("Insufficient product stock");
+            if (!Double.isFinite(product.getPrice()) || product.getPrice() < 0 || product.getName() == null) {
+                throw conflict("Product price or details are not available");
+            }
+            BigDecimal unitPrice = BigDecimal.valueOf(product.getPrice()).setScale(2, RoundingMode.HALF_UP);
+            if (unitPrice.precision() > 19) throw conflict("Product price is too large");
+            OrderLine line = new OrderLine(product.getId(), product.getName(), quantity, unitPrice);
+            products.add(product);
+            lines.add(line);
+            total = total.add(line.lineTotal());
+        }
+        if (total.precision() > 19) throw conflict("Order total is too large");
+        if (expectedTotal != null && total.compareTo(expectedTotal) != 0) {
+            throw conflict("Prices changed. Review your cart again before placing an order");
+        }
+        for (int i = 0; i < products.size(); i++) {
+            Product product = products.get(i);
+            product.setStock(product.getStock() - lines.get(i).getQuantity());
+        }
         Order order = new Order();
         order.setUser(user);
         order.setProducts(products);
-        order.setTotalAmount(totalAmount);
+        order.setLines(lines);
+        order.setTotalAmount(total.doubleValue()); // legacy field; new receipts calculate exact totals from stored lines
         order.setOrderDate(LocalDateTime.now());
-
         return orderRepository.save(order);
     }
 
-
-    public List<Order> getAllOrders() {
-        return orderRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getAllOrders() {
+        return orderRepository.findAll().stream().map(OrderResponse::from).toList();
     }
 
-    public Optional<Order> getOrderById(Long id) {
-        return orderRepository.findById(id);
+    @Transactional(readOnly = true)
+    public Optional<OrderResponse> getOrderById(Long id, User actor) {
+        return orderRepository.findById(id)
+                .filter(order -> "ADMIN".equalsIgnoreCase(actor.getRole())
+                        || (order.getUser() != null && actor.getId().equals(order.getUser().getId())))
+                .map(OrderResponse::from);
+    }
+
+    private ResponseStatusException conflict(String message) {
+        return new ResponseStatusException(HttpStatus.CONFLICT, message);
     }
 }
-

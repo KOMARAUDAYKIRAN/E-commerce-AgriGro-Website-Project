@@ -10,8 +10,9 @@ import com.agriBazaar.backend.repositories.ProductRepository;
 import com.agriBazaar.backend.repositories.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @AllArgsConstructor
@@ -22,42 +23,54 @@ public class CartService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
 
-    public Cart addItemToCart(Long userId,Long productId, int quantity){
-        if (quantity < 1) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Quantity must be positive");
-        Cart cart = getCartByUserId(userId);
+    private void lockUser(Long userId) {
+        userRepository.lockUserId(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    }
+
+    @Transactional
+    public Cart addItemToCart(Long userId, Long productId, int quantity) {
+        if (quantity < 1) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantity must be positive");
+        lockUser(userId);
+        Cart cart = getOrCreateCart(userId);
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
         CartItem cartItem = new CartItem();
         cartItem.setCart(cart);
         cartItem.setProduct(product);
         cartItem.setQuantity(quantity);
+        cartItem.setPrice(product.getPrice());
         cart.getItems().add(cartItem);
         cartItemRepository.save(cartItem);
         return cartRepository.save(cart);
     }
 
+    @Transactional
     public Cart getCartByUserId(Long userId) {
-        return cartRepository.findByUserId(userId)
-                .orElseGet(() -> {
-                    User user = userRepository.findById(userId)
-                            .orElseThrow(() -> new RuntimeException("User not found"));
-
-                    Cart newCart = new Cart();
-                    newCart.setUser(user);
-                    return cartRepository.save(newCart);
-                });
+        lockUser(userId);
+        return getOrCreateCart(userId);
     }
 
+    private Cart getOrCreateCart(Long userId) {
+        return cartRepository.findByUserId(userId).orElseGet(() -> {
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+            Cart newCart = new Cart();
+            newCart.setUser(user);
+            return cartRepository.save(newCart);
+        });
+    }
 
+    @Transactional
     public void removeItemForUser(Long cartItemId, Long userId) {
+        lockUser(userId);
         CartItem item = cartItemRepository.findById(cartItemId)
-                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-                        org.springframework.http.HttpStatus.NOT_FOUND, "Cart item not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cart item not found"));
         if (item.getCart() == null || item.getCart().getUser() == null
                 || !userId.equals(item.getCart().getUser().getId())) {
-            throw new org.springframework.web.server.ResponseStatusException(
-                    org.springframework.http.HttpStatus.FORBIDDEN, "Cart item access denied");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cart item access denied");
         }
+        item.getCart().getItems().removeIf(entry -> cartItemId.equals(entry.getId()));
         cartItemRepository.delete(item);
     }
 }

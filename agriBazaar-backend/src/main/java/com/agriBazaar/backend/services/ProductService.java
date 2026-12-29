@@ -15,6 +15,8 @@ public class ProductService {
     private ProductRepository productRepository;
 
     public Product addProduct(Product product) {
+        if (product.getId() != null) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "New products must not specify an ID");
         return productRepository.save(product);
     }
 
@@ -26,8 +28,9 @@ public class ProductService {
         return productRepository.findById(id);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public Product updateProduct(Long id, Product updatedProduct) {
-        return productRepository.findById(id)
+        return productRepository.findByIdForUpdate(id)
                 .map(product -> {
                     product.setName(updatedProduct.getName());
                     product.setDescription(updatedProduct.getDescription());

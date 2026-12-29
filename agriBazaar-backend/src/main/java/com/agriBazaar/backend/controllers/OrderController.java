@@ -1,6 +1,7 @@
 package com.agriBazaar.backend.controllers;
 
-import com.agriBazaar.backend.entities.Order;
+import com.agriBazaar.backend.dto.OrderResponse;
+import com.agriBazaar.backend.dto.CheckoutRequest;
 import com.agriBazaar.backend.services.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -21,29 +22,28 @@ public class OrderController {
     private OrderService orderService;
 
     @PostMapping("/place")
-    public Order placeOrder(@RequestParam Long userId, @RequestBody List<Long> productIds, Authentication authentication) {
+    public OrderResponse placeOrder(@RequestParam Long userId, @RequestBody List<Long> productIds, Authentication authentication) {
         User actor = requireUser(authentication);
         if (!actor.getId().equals(userId)) throw new AccessDeniedException("Cannot place orders for another user");
         return orderService.placeOrder(userId, productIds);
     }
 
+    @PostMapping("/checkout")
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse checkout(@RequestBody CheckoutRequest request, Authentication authentication) {
+        return orderService.checkout(requireUser(authentication).getId(), request);
+    }
+
     @GetMapping
-    public List<Order> getAllOrders(Authentication authentication) {
+    public List<OrderResponse> getAllOrders(Authentication authentication) {
         requireAdmin(authentication);
         return orderService.getAllOrders();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Order> getOrderById(@PathVariable Long id, Authentication authentication) {
-        User actor = requireUser(authentication);
-        return orderService.getOrderById(id)
-                .map(order -> {
-                    if (!"ADMIN".equalsIgnoreCase(actor.getRole()) &&
-                            (order.getUser() == null || !actor.getId().equals(order.getUser().getId()))) {
-                        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found");
-                    }
-                    return ResponseEntity.ok(order);
-                })
+    public ResponseEntity<OrderResponse> getOrderById(@PathVariable Long id, Authentication authentication) {
+        return orderService.getOrderById(id, requireUser(authentication))
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
     private User requireUser(Authentication authentication) {
