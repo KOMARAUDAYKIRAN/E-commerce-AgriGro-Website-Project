@@ -15,10 +15,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RequiredArgsConstructor
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final AuthUtil authUtil;
     private final UserRepository userRepository;
@@ -37,13 +40,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try{
             username=authUtil.getUsernameFromToken(token);
-        }catch (Exception e){
+        }catch (io.jsonwebtoken.JwtException | IllegalArgumentException e){
+            log.debug("Rejected invalid JWT: {}", e.getClass().getSimpleName());
+            SecurityContextHolder.clearContext();
             filterChain.doFilter(request,response);
             return;
         }
 
         if(username!=null && SecurityContextHolder.getContext().getAuthentication()==null){
-            User user=userRepository.findByUsername(username).orElseThrow(null);
+            User user=userRepository.findByUsername(username).orElse(null);
 
             if(user!=null){
                 UsernamePasswordAuthenticationToken passwordToken = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
