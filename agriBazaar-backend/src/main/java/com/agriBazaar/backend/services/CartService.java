@@ -23,6 +23,7 @@ public class CartService {
     private final UserRepository userRepository;
 
     public Cart addItemToCart(Long userId,Long productId, int quantity){
+        if (quantity < 1) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Quantity must be positive");
         Cart cart = getCartByUserId(userId);
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
@@ -48,7 +49,15 @@ public class CartService {
     }
 
 
-    public void removeItem(Long cartItemId) {
-        cartItemRepository.deleteById(cartItemId);
+    public void removeItemForUser(Long cartItemId, Long userId) {
+        CartItem item = cartItemRepository.findById(cartItemId)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Cart item not found"));
+        if (item.getCart() == null || item.getCart().getUser() == null
+                || !userId.equals(item.getCart().getUser().getId())) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN, "Cart item access denied");
+        }
+        cartItemRepository.delete(item);
     }
 }
