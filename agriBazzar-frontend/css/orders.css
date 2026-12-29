@@ -13,3 +13,5 @@ button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visib
 .order-items{list-style:none;padding:0;margin:1rem 0;border-block:1px solid #e6ece4}.order-items li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0}.order-items li+li{border-top:1px solid #eff2ed}
 .order-bottom strong{font-size:1.15rem}.pagination{display:flex;justify-content:center;align-items:center;gap:1rem;margin-top:1.5rem}
 [hidden]{display:none!important}@media(max-width:520px){.orders-main{margin:1.1rem auto;padding-inline:.8rem}.order-card{padding:1rem}.heading-row{align-items:flex-start}.orders-header{padding:.8rem}.orders-header nav{gap:.8rem}}
+
+.order-items li span:first-child,.order-card p,.order-top h2{min-width:0;overflow-wrap:anywhere}.order-items li span:last-child{flex-shrink:0}.pagination{flex-wrap:wrap}.heading-row{flex-wrap:wrap}@media(max-width:380px){.order-items li{flex-wrap:wrap;gap:.25rem}.pagination{gap:.5rem}}

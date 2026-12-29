@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import {useModalFocus} from '../../components/useModalFocus';
 
 const ProductModal = ({ product, onSave, onClose }) => {
   const [formData, setFormData] = useState({
@@ -10,6 +11,7 @@ const ProductModal = ({ product, onSave, onClose }) => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const {dialog,onKeyDown} = useModalFocus(onClose,loading);
 
   useEffect(() => {
     if (product) {
@@ -57,9 +59,9 @@ const ProductModal = ({ product, onSave, onClose }) => {
 
   return (
     <div className="modal-overlay">
-      <div className="modal">
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" ref={dialog} onKeyDown={onKeyDown}>
         <div className="modal-header">
-          <h2 className="modal-title">
+          <h2 className="modal-title" id="product-modal-title">
             {product ? 'Edit Product' : 'Add New Product'}
           </h2>
           <button type="button" className="modal-close" onClick={onClose} disabled={loading} aria-label="Close">
@@ -68,13 +70,13 @@ const ProductModal = ({ product, onSave, onClose }) => {
         </div>
 
         <form onSubmit={handleSubmit}>
-          {error && <div className="error">{error}</div>}
+          {error && <div className="error" role="alert">{error}</div>}
           
           <div className="form-group">
-            <label className="form-label">Product Name</label>
+            <label className="form-label" htmlFor="product-name">Product Name</label>
             <input
               type="text"
-              name="name" maxLength={255}
+              id="product-name" name="name" maxLength={255}
               className="form-input"
               value={formData.name}
               onChange={handleChange}
@@ -83,9 +85,9 @@ const ProductModal = ({ product, onSave, onClose }) => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Description</label>
+            <label className="form-label" htmlFor="product-description">Description</label>
             <textarea
-              name="description" maxLength={255}
+              id="product-description" name="description" maxLength={255}
               className="form-input"
               rows="3"
               value={formData.description}
@@ -95,10 +97,10 @@ const ProductModal = ({ product, onSave, onClose }) => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Price (₹)</label>
+            <label className="form-label" htmlFor="product-price">Price (₹)</label>
             <input
               type="number"
-              name="price"
+              id="product-price" name="price"
               className="form-input"
               value={formData.price}
               onChange={handleChange}
@@ -109,10 +111,10 @@ const ProductModal = ({ product, onSave, onClose }) => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Stock Quantity</label>
+            <label className="form-label" htmlFor="product-stock">Stock Quantity</label>
             <input
               type="number"
-              name="stock" step="1" max="2147483647"
+              id="product-stock" name="stock" step="1" max="2147483647"
               className="form-input"
               value={formData.stock}
               onChange={handleChange}

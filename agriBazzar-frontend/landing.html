@@ -26,7 +26,7 @@
     .product-card { height: 200px; background-size: cover; background-position: center; border-radius: 12px; position: relative; overflow: hidden; display: flex; align-items: end; padding: 1rem; color: white; font-weight: bold; background-blend-mode: multiply; }
     .product-card::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.3); }
     .product-card span { position: relative; z-index: 2; }
-    .card-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5em; }
+    .card-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,280px), 1fr)); gap: 1.5em; }
     .card { background: white; padding: 1.2em; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); transition: transform 0.2s; }
     .card:hover { transform: translateY(-5px); }
     .card h3 { margin-top: 0; font-size: 1.25rem; color: #4CAF50; }
@@ -39,35 +39,23 @@
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
-  <div class="container">
-    <a class="navbar-brand" href="#">AgriBazaar</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav ms-auto" id="navLinks">
-        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="product-catalog.html">Shop Products</a></li>
-        <li class="nav-item"><a class="nav-link" href="MyOrders.html">My Orders</a></li>
-        <li class="nav-item"><a class="nav-link" href="#howItWorks">How It Works</a></li>
-        <li class="nav-item"><a class="nav-link" href="zero-waste.html">Zero‑Waste Corner</a></li>
-        <li class="nav-item"><a class="nav-link" href="community.html">Community</a></li>
-        <li class="nav-item"><a class="nav-link" href="#news">Agri News</a></li>
-        <li class="nav-item"><a class="nav-link" href="market-prices.html">Market Prices</a></li>
-        <li class="nav-item"><a class="nav-link" href="FarmerProducts.html">Farmer products</a></li>
-        <li class="nav-item d-none" id="preorderLi">
-          <a class="btn btn-navbar btn-primary ms-lg-3" href="Preorder.html" id="preorderBtn">Preorder</a>
-        </li>
-        <!-- Login / Logout & Add Auction Buttons -->
-        <li class="nav-item" id="authButtonLi">
-          <a class="btn btn-navbar btn-success ms-lg-3" href="#" id="authButton">Login / Register</a>
-        </li>
-        <li class="nav-item d-none" id="addAuctionLi">
-          <a class="btn btn-navbar btn-primary ms-lg-3" href="auction.html" id="addAuctionBtn">Auctions</a>
-        </li>
-      </ul>
-    </div>
+<nav class="market-nav" aria-label="Main navigation">
+  <div class="market-nav-inner">
+    <a class="market-brand" href="landing.html">AgriBazaar</a>
+    <button class="market-menu-toggle" id="market-menu-toggle" type="button" aria-expanded="false" aria-controls="navbarNav">Menu</button>
+    <ul class="market-nav-links" id="navbarNav">
+      <li><a href="product-catalog.html">Shop</a></li>
+      <li><a href="Cart.html">My cart</a></li>
+      <li><a href="MyOrders.html">My orders</a></li>
+      <li><a href="FarmerProducts.html">Farmer products</a></li>
+      <li><a href="Preorder.html">Preorders</a></li>
+      <li><a href="auction.html">Auctions</a></li>
+      <li><a href="won.html">My wins</a></li>
+      <li><a href="zero-waste.html">Zero waste</a></li>
+      <li><a href="community.html">Community</a></li>
+      <li><a href="market-prices.html">Market prices</a></li>
+      <li><a id="authButton" class="market-auth" href="login.html">Sign in / Register</a></li>
+    </ul>
   </div>
 </nav>
 
@@ -193,7 +181,7 @@
       <div class="col-md-4">
         <h6 class="text-white">Quick Links</h6>
         <ul class="list-unstyled">
-          <li><a href="#categories">Products</a></li>
+          <li><a href="product-catalog.html">Products</a></li>
           <li><a href="zero-waste.html">Zero-Waste</a></li>
           <li><a href="#community">Community</a></li>
           <li><a href="https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/issues">Support</a></li>
@@ -209,49 +197,9 @@
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<script>
-  // --- Authentication & Navbar Logic ---
-  function updateAuthStatus() {
-    const userId = localStorage.getItem("userId");
-    const jwt = localStorage.getItem("jwt");
-    const authButton = document.getElementById("authButton");
-    const addAuctionLi = document.getElementById("addAuctionLi");
-    const preorderLi = document.getElementById("preorderLi");
 
-    if (userId && jwt) {
-      authButton.textContent = "Logout";
-      authButton.classList.remove("btn-success");
-      authButton.classList.add("btn-danger");
-      addAuctionLi.classList.remove("d-none");
-      preorderLi.classList.remove("d-none"); // show preorder button
-    } else {
-      authButton.textContent = "Login / Register";
-      authButton.classList.remove("btn-danger");
-      authButton.classList.add("btn-success");
-      addAuctionLi.classList.add("d-none");
-      preorderLi.classList.add("d-none"); // hide preorder button
-    }
-  }
-
-  document.getElementById("authButton").addEventListener("click", function (e) {
-    e.preventDefault();
-    const userId = localStorage.getItem("userId");
-    const jwt = localStorage.getItem("jwt");
-    if (userId && jwt) {
-      ["userId", "jwt", "username", "userEmail"].forEach(key => localStorage.removeItem(key));
-      alert("Logged out successfully!");
-      updateAuthStatus();
-      window.location.href = "index.html";
-    } else {
-      window.location.href = "login.html";
-    }
-  });
-
-  // Run on page load
-  updateAuthStatus();
-</script>
+<script src="js/home-nav.js"></script>
 
 <!-- Enhanced Dark Mode Script -->
 <script src="js/enhanced-dark-mode.js"></script>

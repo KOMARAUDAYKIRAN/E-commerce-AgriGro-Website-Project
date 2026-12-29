@@ -101,13 +101,13 @@ const Users = () => {
       <div className="actions-bar">
         <input
           type="text"
-          placeholder="Search users..."
+          placeholder="Search users..." aria-label="Search users"
           className="search-input"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
         <select
-          className="form-select"
+          className="form-select" aria-label="Filter by role"
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
         >

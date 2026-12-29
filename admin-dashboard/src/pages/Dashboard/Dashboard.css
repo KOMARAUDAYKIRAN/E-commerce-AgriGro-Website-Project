@@ -69,3 +69,5 @@
     grid-template-columns: 1fr;
   }
 }
+
+.dashboard-content{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}@media(max-width:768px){.dashboard-content{grid-template-columns:minmax(0,1fr)}.recent-orders{min-height:0}}

@@ -23,7 +23,7 @@ jobs:
           node --check agriBazzar-frontend/js/MyOrders.js
           node --check agriBazzar-frontend/js/OrderConfirmation.js
           node --check agriBazzar-frontend/js/Cart.js
-          for script in api-config marketplace FarmerProducts Preorders Auctions WonAuctions product-catalog; do node --check "agriBazzar-frontend/js/$script.js"; done
+          for script in api-config home-nav marketplace FarmerProducts Preorders Auctions WonAuctions product-catalog; do node --check "agriBazzar-frontend/js/$script.js"; done
           node --test agriBazzar-frontend/tests/*.test.cjs
   admin:
     runs-on: ubuntu-latest

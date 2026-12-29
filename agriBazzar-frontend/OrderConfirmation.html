@@ -14,7 +14,7 @@
     a{display:inline-block;background:#285d37;color:white;padding:.75rem 1rem;border-radius:8px;text-decoration:none;margin:.5rem .25rem .25rem 0}
     .tracking{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;padding:0;margin:1rem 0 1.5rem}.tracking li{border-top:4px solid #d9e5d7;color:#66756b;font-size:.8rem;padding-top:.4rem}.tracking li.complete{border-color:#285d37;color:#285d37;font-weight:700}.tracking li[aria-current=step]{border-color:#76a96d;font-weight:700;color:#1d3928}
     [hidden]{display:none!important}@media(max-width:480px){main{margin:.75rem}table{font-size:.87rem}}
-  </style>
+  .receipt-table{max-width:100%;overflow-x:auto}.receipt-table td{overflow-wrap:anywhere}.receipt-table th,.receipt-table td{min-width:65px}.receipt-table td:first-child{min-width:110px;max-width:260px}.tracking li{min-width:0;overflow-wrap:anywhere}.total{overflow-wrap:anywhere}@media(max-width:480px){.tracking{grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}.receipt-table table{min-width:350px}}a:focus-visible,.receipt-table:focus-visible{outline:3px solid #d9a92d;outline-offset:3px}</style>
 <script src="js/api-config.js"></script>
 </head>
 <body>
@@ -28,13 +28,13 @@
     <ol id="tracking" class="tracking" aria-label="Fulfillment progress" hidden></ol>
     <p id="status-updated"></p>
     <p id="payment-status"></p>
-    <table aria-label="Ordered products">
+    <div class="receipt-table" role="region" aria-label="Order items" tabindex="0"><table aria-label="Ordered products">
       <thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Subtotal</th></tr></thead>
       <tbody id="order-items"></tbody>
-    </table>
+    </table></div>
     <p class="total">Order total: <span id="order-total"></span></p>
   </section>
-  <a href="zero-waste.html">Continue shopping</a>
+  <a href="product-catalog.html">Continue shopping</a>
   <a href="Cart.html">View cart</a>
   <a href="MyOrders.html">My orders</a>
 </main>

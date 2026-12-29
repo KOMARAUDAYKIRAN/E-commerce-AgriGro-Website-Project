@@ -1,10 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import './Layout.css';
 
 const Layout = ({ children, username, onSignOut }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  const menuButton = useRef(null);
+  const closeButton = useRef(null);
+  useEffect(() => {
+    if (sidebarOpen) closeButton.current?.focus();
+  }, [sidebarOpen]);
+  useEffect(() => {
+    function handleEscape(event) {
+      if (event.key === 'Escape' && sidebarOpen) {
+        setSidebarOpen(false); menuButton.current?.focus();
+      }
+    }
+    document.addEventListener('keydown',handleEscape);
+    return () => document.removeEventListener('keydown',handleEscape);
+  }, [sidebarOpen]);
 
   const menuItems = [
     { path: '/', name: 'Dashboard', icon: '📊' },
@@ -19,19 +33,20 @@ const Layout = ({ children, username, onSignOut }) => {
 
   return (
     <div className="layout">
-      <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
+      <aside id="admin-navigation" className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
         <div className="sidebar-header">
           <h2>AgriBazaar Admin</h2>
-          <button className="sidebar-close" onClick={toggleSidebar}>
+          <button type="button" className="sidebar-close" aria-label="Close navigation" ref={closeButton} onClick={() => {setSidebarOpen(false); menuButton.current?.focus();}}>
             ×
           </button>
         </div>
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" aria-label="Admin navigation">
           {menuItems.map((item) => (
             <Link
               key={item.path}
               to={item.path}
               className={`nav-item ${location.pathname === item.path ? 'active' : ''}`}
+              aria-current={location.pathname === item.path ? "page" : undefined}
               onClick={() => setSidebarOpen(false)}
             >
               <span className="nav-icon">{item.icon}</span>
@@ -43,12 +58,12 @@ const Layout = ({ children, username, onSignOut }) => {
 
       <div className="main-layout">
         <header className="header">
-          <button className="menu-toggle" onClick={toggleSidebar}>
+          <button type="button" className="menu-toggle" aria-label="Open navigation" aria-expanded={sidebarOpen} aria-controls="admin-navigation" ref={menuButton} onClick={toggleSidebar}>
             ☰
           </button>
           <h1 className="header-title">Admin Dashboard</h1>
           <div className="header-actions">
-            <span className="admin-info">{username}</span>
+            <span className="admin-info" title={username}>{username}</span>
             <button className="btn btn-small" onClick={onSignOut}>Sign out</button>
           </div>
         </header>

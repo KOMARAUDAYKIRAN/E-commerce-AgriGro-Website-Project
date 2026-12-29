@@ -235,3 +235,6 @@ footer { background:#103f2c; }
 .catalog-add-button:hover{background:#10452b}
 .catalog-add-button:disabled{opacity:.6;cursor:wait}
 .catalog-add-button:focus-visible,.catalog-actions a:focus-visible{outline:3px solid #e5bc45;outline-offset:3px}
+
+.product-name,.product-description,.catalog-actions{overflow-wrap:anywhere}.catalog-add-button{min-height:44px}.catalog-add-button:disabled{cursor:not-allowed}
+@media(max-width:420px){.catalog-actions{justify-content:flex-start;gap:.6rem;padding-inline:1rem}.catalog-actions a{padding:.65rem .8rem}.banner-content{padding:1rem}.page-header h1{font-size:2rem}.product-grid{gap:1rem}}

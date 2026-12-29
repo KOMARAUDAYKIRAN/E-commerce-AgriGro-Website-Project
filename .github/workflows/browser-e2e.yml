@@ -1,0 +1,59 @@
+name: Real browser marketplace journeys
+on:
+  pull_request:
+    paths:
+      - 'agriBazaar-backend/**'
+      - 'agriBazzar-frontend/**'
+      - 'admin-dashboard/**'
+      - 'deploy/**'
+      - 'compose.yaml'
+      - '.dockerignore'
+      - '.github/workflows/browser-e2e.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'agriBazaar-backend/**'
+      - 'agriBazzar-frontend/**'
+      - 'admin-dashboard/**'
+      - 'deploy/**'
+      - 'compose.yaml'
+      - '.dockerignore'
+      - '.github/workflows/browser-e2e.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: agrigrobrowserci
+      AGRIGRO_DISPOSABLE_BROWSER_TEST: 'yes'
+      # No external SMTP delivery from automated test users.
+      MAIL_HOST: '127.0.0.1'
+      MAIL_PORT: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned browser test tooling
+        run: |
+          python -m pip install -r deploy/browser-test-requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Generate disposable secrets
+        run: |
+          for name in JWT_SECRET MYSQL_PASSWORD MYSQL_ROOT_PASSWORD; do
+            value="$(openssl rand -hex 32)"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+      - name: Build and start isolated empty database and gateways
+        run: docker compose up --build -d
+      - name: Run real Chromium desktop and mobile marketplace journeys
+        run: python -u deploy/browser-e2e.py
+      - name: Inspect services on failure
+        if: failure()
+        run: docker compose ps && docker compose logs --tail=100
+      - name: Remove only disposable test containers and volumes
+        if: always()
+        run: docker compose down -v --remove-orphans

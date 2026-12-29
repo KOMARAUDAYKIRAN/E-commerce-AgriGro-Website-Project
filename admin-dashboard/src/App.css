@@ -130,3 +130,7 @@
 .admin-signin input{padding:.7rem;border:1px solid #cbd8ca;border-radius:6px;font:inherit}
 .admin-signin button{margin-top:.7rem;border:0;border-radius:6px;padding:.8rem;color:white;background:#285d37;font:inherit;cursor:pointer}
 .admin-signin button:disabled{opacity:.6}.admin-signin .signin-error{color:#a22323}
+
+.dashboard-content>*{min-width:0}.stat-number{overflow-wrap:anywhere}.table-container{max-width:100%;min-width:0;overflow-x:auto}.table td{overflow-wrap:anywhere}.table td:last-child{white-space:normal}.actions-bar>*{min-width:0}.admin-signin form{min-width:0}.admin-signin input{width:100%;min-height:44px;font-size:16px}
+@media(max-width:768px){.main-content{padding:12px}.card{padding:12px}.table{min-width:620px}.actions-bar button{min-height:44px}.table button{min-height:44px}.admin-signin form{padding:1.25rem}.modal{width:calc(100% - 1.5rem);padding:1rem;max-height:calc(100dvh - 1.5rem)}.modal .form-input,.modal .form-select{min-height:44px;font-size:16px}.modal .btn,.modal-close{min-height:44px}.modal .form-actions{flex-wrap:wrap}.modal-title{overflow-wrap:anywhere}}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #c6a13b;outline-offset:2px}

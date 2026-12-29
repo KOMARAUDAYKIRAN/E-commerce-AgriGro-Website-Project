@@ -168,6 +168,11 @@
         .remove {
             background: #e53935;
         }
+    
+        *{box-sizing:border-box}main{width:100%;margin:auto}.cart-container{max-width:100%;padding:1rem 0}.cart-links{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}.cart-links a{color:#245b35;font-weight:650}.cart-links button{padding:.5rem .75rem;border:1px solid #245b35;color:#245b35;border-radius:6px;background:white;cursor:pointer}
+        .cart-container td{overflow-wrap:anywhere}.cart-container img{object-fit:cover;border-radius:8px}.changequantity,.remove{min-height:36px}.changequantity:disabled,.remove:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:3px solid #c49d2b;outline-offset:2px}
+        [hidden]{display:none!important}
+        @media(max-width:640px){header{padding:1rem}.cart-container{overflow:visible}.cart-container table,.cart-container tbody{display:block;width:100%}.cart-container thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cart-container tr{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid #cbdcc7;border-radius:12px;margin-bottom:1rem;background:white;padding:.75rem;gap:.35rem}.cart-container td{border:0;padding:.4rem;display:flex;align-items:center;justify-content:space-between;gap:.35rem;min-width:0}.cart-container td::before{content:attr(data-label);font-weight:650;flex:0 0 32%;color:#245b35}.cart-container td:first-child{display:none}.cart-container td[data-label="Name"]{display:block;font-weight:700;font-size:1.05rem}.cart-container td[data-label="Name"]::before{display:none}.cart-container td[data-label="Quantity"]{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto}.cart-container td[data-label="Quantity"]::before{min-width:0}.quantity-value{min-width:1.5rem}.changequantity,.remove{min-height:44px;margin:0}.payment{text-align:left;padding:.75rem 0}.payment button{width:100%}}
     </style>
 <script src="js/api-config.js"></script>
 </head>
@@ -175,25 +180,19 @@
 <body>
     <div class="page-container">
         <header>
-                <a
-        href="zero-waste.html"
-        class="back-button"
-        onclick="window.history.back()"
-      >
-        <img src="./js/assets/left-arrow.png" alt="Back" class="back-icon" />
-      </a>
+                <a href="product-catalog.html" class="back-button">← Shop products</a>
             <h1>AgriBazaar</h1>
             <h3>Your agricultural marketplace cart</h3>
         </header>
 
         <main>
             <h2>Your Cart</h2>
-            <a href="MyOrders.html">View my orders</a>
+            <div class="cart-links"><a href="product-catalog.html">Continue shopping</a><a href="MyOrders.html">View my orders</a><a href="login.html" id="cart-login" hidden>Sign in</a><button type="button" id="cart-retry">Refresh cart</button></div>
             <p id="cart-status" role="status" aria-live="polite">Loading your cart…</p>
 
             <div class="cart-container">
 
-                <table>
+                <table aria-label="Items in your cart">
                     <thead>
                         <tr>
                             <th>Product</th>
@@ -225,9 +224,7 @@
         </footer>
     </div>
     <script src="js/Cart.js"></script>
-    <!-- Scroll to Top Button -->
-<button id="scrollToTopBtn" title="Go to top">↑</button>
-<script src="script.js"></script>
+
 
 <!-- Enhanced Dark Mode Script -->
 <script src="js/enhanced-dark-mode.js"></script>
