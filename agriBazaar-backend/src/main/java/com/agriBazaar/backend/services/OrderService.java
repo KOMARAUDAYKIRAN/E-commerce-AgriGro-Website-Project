@@ -12,6 +12,10 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.HashSet;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class OrderService {
@@ -25,17 +29,27 @@ public class OrderService {
     @Autowired
     private ProductRepository productRepository;
 
+    @Transactional
     public Order placeOrder(Long userId, List<Long> productIds) {
+        if (productIds == null || productIds.isEmpty() || productIds.stream().anyMatch(id -> id == null || id <= 0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Valid product IDs are required");
+        }
+        if (new HashSet<>(productIds).size() != productIds.size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Repeated products are not supported by the current order model");
+        }
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
         List<Product> products = productRepository.findAllById(productIds);
 
+        if (products.size() != productIds.size()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "One or more products do not exist");
+        }
         double totalAmount=0.0;
 
         for(Product product:products){
             if(product.getStock()<=0) {
-                throw new RuntimeException("Product out of stock: " + product.getName());
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Product out of stock");
             }
             product.setStock(product.getStock()-1);
             productRepository.save(product);
