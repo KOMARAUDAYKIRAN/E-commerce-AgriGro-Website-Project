@@ -13,7 +13,10 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 100vh;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 1rem;
+      box-sizing: border-box;
       margin: 0;
     }
     .signup-container {
@@ -21,7 +24,9 @@
       padding: 2rem;
       border-radius: 12px;
       box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-      width: 350px;
+      width: min(100%, 400px);
+      box-sizing: border-box;
+      padding: clamp(1rem, 5vw, 2rem);
     }
     .signup-container h2 {
       text-align: center;
@@ -34,6 +39,9 @@
       color: #333;
     }
     input {
+      box-sizing: border-box;
+      min-height: 44px;
+      font-size: 16px;
       width: 100%;
       padding: 10px;
       margin-bottom: 1rem;
@@ -50,6 +58,8 @@
       font-size: 16px;
       cursor: pointer;
     }
+    button:disabled { opacity: .65; cursor: wait; }
+    :focus-visible { outline: 3px solid #b58b20; outline-offset: 2px; }
     button:hover {
       background: #15803d;
     }
@@ -81,6 +91,7 @@
     <button type="submit" id="signup-submit">Sign Up</button>
   </form>
   <p id="message" role="status" class="message"></p>
+  <p>Already have an account? <a href="login.html">Sign in</a></p>
 </div>
 
 <script>

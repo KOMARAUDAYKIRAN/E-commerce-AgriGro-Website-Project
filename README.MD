@@ -6,6 +6,8 @@ An open-source agricultural marketplace built with Java 21, Spring Boot, MySQL, 
 [![Frontend checks](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/order-frontend.yml/badge.svg)](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/order-frontend.yml)
 [![Deployment smoke test](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/deployment-smoke.yml/badge.svg)](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/deployment-smoke.yml)
 
+[![Browser journeys](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/browser-e2e.yml/badge.svg)](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/browser-e2e.yml)
+
 ## What works
 
 - Public product catalog; buyer registration and JWT login.

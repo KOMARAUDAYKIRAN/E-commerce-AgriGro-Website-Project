@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import {useModalFocus} from '../../components/useModalFocus';
 
 const UserModal = ({ user, onSave, onClose }) => {
   const [formData, setFormData] = useState({
@@ -9,6 +10,7 @@ const UserModal = ({ user, onSave, onClose }) => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const {dialog,onKeyDown} = useModalFocus(onClose,loading);
 
   useEffect(() => {
     if (user) {
@@ -67,9 +69,9 @@ const UserModal = ({ user, onSave, onClose }) => {
 
   return (
     <div className="modal-overlay">
-      <div className="modal">
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="user-modal-title" ref={dialog} onKeyDown={onKeyDown}>
         <div className="modal-header">
-          <h2 className="modal-title">
+          <h2 className="modal-title" id="user-modal-title">
             {user ? 'Edit User' : 'Add New User'}
           </h2>
           <button type="button" className="modal-close" aria-label="Close" disabled={loading} onClick={onClose}>
@@ -78,13 +80,13 @@ const UserModal = ({ user, onSave, onClose }) => {
         </div>
 
         <form onSubmit={handleSubmit}>
-          {error && <div className="error">{error}</div>}
+          {error && <div className="error" role="alert">{error}</div>}
           
           <div className="form-group">
-            <label className="form-label">Username</label>
+            <label className="form-label" htmlFor="user-username">Username</label>
             <input
               type="text"
-              name="username" minLength={3} maxLength={100} autoComplete="username"
+              id="user-username" name="username" minLength={3} maxLength={100} autoComplete="username"
               className="form-input"
               value={formData.username}
               onChange={handleChange}
@@ -93,10 +95,10 @@ const UserModal = ({ user, onSave, onClose }) => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Email</label>
+            <label className="form-label" htmlFor="user-email">Email</label>
             <input
               type="email"
-              name="email"
+              id="user-email" name="email"
               className="form-input"
               value={formData.email}
               onChange={handleChange}
@@ -105,12 +107,12 @@ const UserModal = ({ user, onSave, onClose }) => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">
+            <label className="form-label" htmlFor="user-password">
               Password {user && '(leave blank to keep current)'}
             </label>
             <input
               type="password"
-              name="password" autoComplete="new-password"
+              id="user-password" name="password" autoComplete="new-password"
               className="form-input"
               value={formData.password}
               onChange={handleChange}
@@ -119,9 +121,9 @@ const UserModal = ({ user, onSave, onClose }) => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Role</label>
+            <label className="form-label" htmlFor="user-role">Role</label>
             <select
-              name="role"
+              id="user-role" name="role"
               className="form-select"
               value={formData.role}
               onChange={handleChange}

@@ -8,6 +8,8 @@ let reviewedCart = null;
 function syncCheckoutButton() {
   const button = document.getElementById('checkout-button');
   if (button) button.disabled = busy || !reviewedCart;
+  document.querySelectorAll('#cart-items button').forEach(control => { control.disabled = busy; });
+  const retry = document.getElementById('cart-retry'); if (retry) retry.disabled = busy;
 }
 
 function cartMessage(message) {
@@ -105,6 +107,7 @@ function renderCart(cart) {
     remove.textContent = 'Remove';
     remove.addEventListener('click', () => removeFromCart(item.id));
     removeCell.append(remove);
+    ['Image','Name','Price','Quantity','Total','Remove'].forEach((label,index)=>{row.cells[index].dataset.label=label;});
     body.append(row);
   }
   document.getElementById('total-amount').textContent = currency.format(totalCents / 100);
@@ -116,6 +119,7 @@ async function loadCart() {
   try {
     const cart = await fetchCartByUserId(getUserId());
     renderCart(cart);
+    const login = document.getElementById('cart-login'); if (login) login.hidden = true;
   } catch (error) {
     console.error('Cart loading failed:', error);
     currentCart = null;
@@ -125,6 +129,7 @@ async function loadCart() {
     reviewedCart = null;
     syncCheckoutButton();
     cartMessage(error.message);
+    const login = document.getElementById('cart-login'); if (login) login.hidden = !/sign in|log in|session/i.test(error.message);
   }
 }
 async function mutateCart(operation) {
@@ -210,5 +215,6 @@ async function checkout() {
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('checkout-button')?.addEventListener('click', checkout);
+  document.getElementById('cart-retry')?.addEventListener('click',()=>mutateCart(async()=>{}));
   loadCart();
 });

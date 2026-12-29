@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const cartLink = document.getElementById('catalog-cart-link');
   const authenticated = () => Boolean(localStorage.getItem('jwt') && /^\d+$/.test(localStorage.getItem('userId') || ''));
   if (cartLink) cartLink.hidden = !authenticated();
+  const loginLink = document.getElementById('catalog-login-link');
+  if (loginLink) loginLink.hidden = authenticated();
   const announce = message => { if (cartStatus) cartStatus.textContent = message; };
 
   const addProductToCart = async (item, button) => {
@@ -37,8 +39,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? 'Session expired. Please sign in again.' : 'Could not add this product. Please try again.');
       announce(String(item.name || 'Product') + ' added to cart.');
       button.textContent = 'Added ✓';
+      if (cartLink) cartLink.hidden = false;
     } catch (error) {
       announce(error.message);
+      if (/sign in/i.test(error.message) && loginLink) loginLink.hidden = false;
       button.textContent = 'Add to Cart';
     } finally { button.disabled = false; }
   };

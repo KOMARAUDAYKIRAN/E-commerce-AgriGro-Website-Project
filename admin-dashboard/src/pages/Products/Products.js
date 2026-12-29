@@ -96,7 +96,7 @@ const Products = () => {
       <div className="actions-bar">
         <input
           type="text"
-          placeholder="Search products..."
+          placeholder="Search products..." aria-label="Search products"
           className="search-input"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}

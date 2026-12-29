@@ -96,7 +96,10 @@ class DarkModeManager {
         this.toggleButton.addEventListener('click', () => this.cycleTheme());
         
         // Insert into page
-        document.body.appendChild(this.toggleButton);
+        const nav = document.querySelector('.market-nav-inner');
+        const menu = document.getElementById('market-menu-toggle');
+        if (nav && menu) nav.insertBefore(this.toggleButton, menu);
+        else document.body.appendChild(this.toggleButton);
     }
 
     /**

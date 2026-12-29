@@ -183,3 +183,9 @@
     padding: 16px;
   }
 }
+
+/* Keep tables scrollable inside the main panel rather than widening the document. */
+.layout{min-height:100dvh;height:100dvh}.sidebar{flex-shrink:0;overflow-y:auto}.main-layout,.main-content{min-width:0}.main-content{overflow-x:hidden}.header-title{min-width:0}.header-actions{min-width:0}.admin-info{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}.header .btn{flex-shrink:0}
+@media(max-width:768px){.sidebar{width:min(280px,86vw);left:0;transform:translateX(-100%);visibility:hidden;transition:transform .2s ease,visibility .2s}.sidebar.sidebar-open{left:0;visibility:visible;transform:translateX(0)}.header{min-height:60px;height:auto;gap:.5rem;padding:.5rem .75rem;flex-shrink:0}.header-title{font-size:1rem;line-height:1.2}.header-actions{gap:.5rem}.admin-info{max-width:80px}.menu-toggle,.sidebar-close{padding:.65rem;min-height:44px;min-width:44px}.header .btn-small{min-height:44px}.main-content{padding:12px}}
+@media(max-width:400px){.header .admin-info{display:none}.main-content{padding:10px}}
+@media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
