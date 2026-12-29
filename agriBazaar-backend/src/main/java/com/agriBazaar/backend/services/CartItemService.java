@@ -3,40 +3,41 @@ package com.agriBazaar.backend.services;
 import com.agriBazaar.backend.entities.CartItem;
 import com.agriBazaar.backend.repositories.CartItemRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.Optional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @AllArgsConstructor
 public class CartItemService {
-
     private final CartItemRepository cartItemRepository;
 
-    public List<CartItem> getAllCartItems(){
-        return cartItemRepository.findAll();
+    public CartItem getCartItemForUser(Long id, Long userId) {
+        CartItem item = cartItemRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cart item not found"));
+        if (item.getCart() == null || item.getCart().getUser() == null ||
+                !userId.equals(item.getCart().getUser().getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cart item access denied");
+        }
+        return item;
     }
 
-    public Optional<CartItem> getCartItemById(Long id){
-        return cartItemRepository.findById(id);
+    public CartItem addCartItemForUser(CartItem request, Long userId) {
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+            "Use the authenticated /api/cart/add/{userId} endpoint instead");
     }
 
-    public CartItem addCartItem(CartItem cartItem){
-        return cartItemRepository.save(cartItem);
+    public CartItem updateCartItemForUser(Long id, CartItem request, Long userId) {
+        CartItem item = getCartItemForUser(id, userId);
+        if (request.getQuantity() < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantity must be positive");
+        }
+        item.setQuantity(request.getQuantity());
+        return cartItemRepository.save(item);
     }
 
-    public CartItem updateCartItem(Long id, CartItem updatedItem){
-        return cartItemRepository.findById(id).map(item ->{
-            item.setQuantity(updatedItem.getQuantity());
-            item.setCart(updatedItem.getCart());
-            item.setProduct(updatedItem.getProduct());
-            item.setPrice(updatedItem.getPrice());
-            return cartItemRepository.save(item);
-        }).orElse(null);
-    }
-    public void deleteCartItem(Long id){
-        cartItemRepository.deleteById(id);
+    public void deleteCartItemForUser(Long id, Long userId) {
+        CartItem item = getCartItemForUser(id, userId);
+        cartItemRepository.delete(item);
     }
 }
-
