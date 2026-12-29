@@ -17,37 +17,12 @@ const Orders = () => {
     try {
       setLoading(true);
       const response = await orderAPI.getAllOrders();
-      // Add mock status to orders since the backend doesn't have status field
-      const ordersWithStatus = response.data.map((order, index) => ({
-        ...order,
-        id: index + 1,
-        status: index % 3 === 0 ? 'delivered' : index % 2 === 0 ? 'shipped' : 'pending',
-        orderDate: new Date().toISOString().split('T')[0]
-      }));
-      setOrders(ordersWithStatus);
+      setOrders(response.data);
     } catch (err) {
       console.error('Error fetching orders:', err);
       setError('Failed to load orders');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleStatusChange = async (orderId, newStatus) => {
-    try {
-      // Update local state immediately for better UX
-      setOrders(orders.map(order => 
-        order.id === orderId ? { ...order, status: newStatus } : order
-      ));
-      
-      // Note: The backend doesn't have an update status endpoint, 
-      // so this would need to be implemented in the backend
-      // await orderAPI.updateOrderStatus(orderId, newStatus);
-    } catch (err) {
-      console.error('Error updating order status:', err);
-      // Revert the change if API call fails
-      fetchOrders();
-      alert('Failed to update order status');
     }
   };
 
@@ -62,7 +37,7 @@ const Orders = () => {
 
   const filteredOrders = orders.filter(order => {
     const matchesSearch = order.id.toString().includes(searchTerm) ||
-                         order.orderDate.includes(searchTerm);
+                         String(order.orderDate || '').includes(searchTerm);
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -97,8 +72,7 @@ const Orders = () => {
         >
           <option value="all">All Status</option>
           <option value="pending">Pending</option>
-          <option value="shipped">Shipped</option>
-          <option value="delivered">Delivered</option>
+          <option value="unknown">Unknown (legacy)</option>
         </select>
       </div>
 
@@ -111,7 +85,7 @@ const Orders = () => {
                 <th>Date</th>
                 <th>Amount</th>
                 <th>Status</th>
-                <th>Actions</th>
+                <th>Payment</th>
               </tr>
             </thead>
             <tbody>
@@ -125,17 +99,7 @@ const Orders = () => {
                       {order.status}
                     </span>
                   </td>
-                  <td>
-                    <select
-                      className="status-select"
-                      value={order.status}
-                      onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                    >
-                      <option value="pending">Pending</option>
-                      <option value="shipped">Shipped</option>
-                      <option value="delivered">Delivered</option>
-                    </select>
-                  </td>
+                  <td>{order.paymentStatus || 'unknown'}</td>
                 </tr>
               ))}
             </tbody>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order confirmation | AgriBazaar</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f4f8f2;color:#1d3928;font:16px system-ui,sans-serif}
+    header{background:#285d37;color:white;padding:1rem 5vw;font-weight:700}
+    main{max-width:720px;margin:2rem auto;padding:clamp(1rem,4vw,2.5rem);background:white;border-radius:16px;border:1px solid #d9e5d7}
+    h1{margin-top:0;font-size:clamp(1.6rem,4vw,2.3rem)}.status{color:#486752}
+    table{width:100%;border-collapse:collapse;margin:1.5rem 0}th,td{border-bottom:1px solid #d9e5d7;text-align:left;padding:.7rem .3rem}
+    th:last-child,td:last-child{text-align:right}.total{font-size:1.25rem;font-weight:700;text-align:right}
+    a{display:inline-block;background:#285d37;color:white;padding:.75rem 1rem;border-radius:8px;text-decoration:none;margin:.5rem .25rem .25rem 0}
+    [hidden]{display:none!important}@media(max-width:480px){main{margin:.75rem}table{font-size:.87rem}}
+  </style>
+</head>
+<body>
+<header>AgriBazaar</header>
+<main>
+  <h1 id="heading">Order confirmation</h1>
+  <p class="status" id="status" role="status" aria-live="polite">Loading your order…</p>
+  <section id="receipt" hidden>
+    <p id="order-number"></p>
+    <p id="payment-status"></p>
+    <table aria-label="Ordered products">
+      <thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Subtotal</th></tr></thead>
+      <tbody id="order-items"></tbody>
+    </table>
+    <p class="total">Order total: <span id="order-total"></span></p>
+  </section>
+  <a href="zero-waste.html">Continue shopping</a>
+  <a href="Cart.html">View cart</a>
+</main>
+<script src="js/OrderConfirmation.js"></script>
+</body>
+</html>

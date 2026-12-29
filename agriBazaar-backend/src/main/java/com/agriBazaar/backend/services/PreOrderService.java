@@ -92,8 +92,9 @@ public class PreOrderService {
         return true;
     }
 
+    @Transactional
     public boolean updateHarvestDate(Long productId, String newHarvestDate){
-        Product product=productRepository.findById(productId).orElse(null);
+        Product product=productRepository.findByIdForUpdate(productId).orElse(null);
         LocalDate newDate=LocalDate.parse(newHarvestDate);
         if(product!=null){
             LocalDate oldDate=product.getExpectedHarvestDate();

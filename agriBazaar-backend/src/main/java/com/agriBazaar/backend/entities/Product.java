@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Data
 public class Product {
     @Id
@@ -35,6 +36,7 @@ public class Product {
 
     @ManyToOne
     @JoinColumn(name = "farmer_id")
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"password", "orders", "cart", "authorities"})
     private User farmer;
 
 }

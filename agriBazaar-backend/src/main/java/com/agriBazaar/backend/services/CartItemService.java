@@ -3,6 +3,8 @@ package com.agriBazaar.backend.services;
 import com.agriBazaar.backend.entities.CartItem;
 import com.agriBazaar.backend.repositories.CartItemRepository;
 import lombok.AllArgsConstructor;
+import com.agriBazaar.backend.repositories.UserRepository;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -11,6 +13,12 @@ import org.springframework.web.server.ResponseStatusException;
 @AllArgsConstructor
 public class CartItemService {
     private final CartItemRepository cartItemRepository;
+    private final UserRepository userRepository;
+
+    private void lockUser(Long userId) {
+        userRepository.lockUserId(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    }
 
     public CartItem getCartItemForUser(Long id, Long userId) {
         CartItem item = cartItemRepository.findById(id)
@@ -27,7 +35,9 @@ public class CartItemService {
             "Use the authenticated /api/cart/add/{userId} endpoint instead");
     }
 
+    @Transactional
     public CartItem updateCartItemForUser(Long id, CartItem request, Long userId) {
+        lockUser(userId);
         CartItem item = getCartItemForUser(id, userId);
         if (request.getQuantity() < 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantity must be positive");
@@ -36,8 +46,11 @@ public class CartItemService {
         return cartItemRepository.save(item);
     }
 
+    @Transactional
     public void deleteCartItemForUser(Long id, Long userId) {
+        lockUser(userId);
         CartItem item = getCartItemForUser(id, userId);
+        item.getCart().getItems().removeIf(entry -> id.equals(entry.getId()));
         cartItemRepository.delete(item);
     }
 }
