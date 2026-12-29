@@ -197,3 +197,33 @@ footer {
     color: white;
     margin-top: 2rem;
 }
+
+/* Marketplace visual refresh */
+:root { --primary-color:#166534; --secondary-color:#166534; --bg-color:#f5f7f1; --font-color:#183329; --card-bg:#fff; --shadow:0 10px 30px rgba(17,54,36,.08); }
+.page-header { padding:3.5rem 1.25rem 2rem; background:linear-gradient(135deg,#103f2c,#237c4b); }
+.page-header h1 { font-size:clamp(2rem,5vw,3.6rem); letter-spacing:-.04em; line-height:1.12; margin:.5rem 0 1rem; }
+.page-header p { max-width:720px; margin:0 auto 1.5rem; }
+.page-header a { color:#f9dd86; }
+.eyebrow { font-size:.76rem; letter-spacing:.18em; font-weight:800; color:#d7efc8; }
+.search-container { max-width:720px; padding:0; }
+.search-icon { left:19px; top:50%; transform:translateY(-50%); padding:0; fill:#38634b; }
+#search-input { padding:1rem 1rem 1rem 3.3rem; border-radius:14px; border:2px solid transparent; font:inherit; background:white; color:#173d2a; }
+#search-input:focus-visible { outline:3px solid #f9d776; outline-offset:2px; }
+.banner { max-width:1200px; width:calc(100% - 2rem); margin:2rem auto 0; border-radius:22px; height:290px; }
+.banner-overlay { display:flex; align-items:center; justify-content:center; padding:1rem; background:rgba(10,39,22,.24); box-sizing:border-box; }
+.banner-content { max-width:640px; padding:1.5rem 2rem; background:rgba(255,255,255,.93); box-sizing:border-box; }
+.banner-content h2 { font-size:clamp(1.4rem,3vw,2.2rem); letter-spacing:-.02em; }
+.banner-subtitle { color:#365a46; }
+.catalog-status { max-width:1200px; margin:2rem auto 0; padding:0 1.25rem; color:#436250; font-weight:700; }
+.product-grid { max-width:1240px; padding:1.25rem; gap:1.5rem; grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr)); }
+.product-card { border:1px solid #e1e9df; border-radius:18px; box-shadow:var(--shadow); }
+.product-card:focus-within { outline:2px solid #166534; }
+.product-image { height:205px; aspect-ratio:4/3; object-fit:cover; background:#e6f0e2; }
+.product-image-placeholder { background:linear-gradient(135deg,#dcecd7,#a6d5b5); }
+.product-name { color:#194b30; }
+.product-description { color:#526a5b; }
+.product-price { color:#166534; }
+.catalog-message,.error-message,.loading-message { grid-column:1/-1; text-align:center; padding:3rem 1rem; color:#395c46; }
+footer { background:#103f2c; }
+@media(max-width:700px){.page-header{padding:2.5rem 1rem 1.5rem}.banner{height:auto;min-height:240px}.banner-content{padding:1.25rem}.product-grid{padding:1rem}.search-container{padding:0 .25rem}}
+@media(prefers-reduced-motion:reduce){.product-card,.banner-btn{transition:none}.product-card:hover{transform:none}}
