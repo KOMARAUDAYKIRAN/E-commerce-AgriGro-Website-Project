@@ -1,8 +1,22 @@
+// Set window.AGRIGRO_API_BASE_URL before loading this script in production.
+const cartApiBase = (window.AGRIGRO_API_BASE_URL || 'http://localhost:8083').replace(/\/$/, '');
+function cartFetch(path, options = {}) {
+    const jwt = localStorage.getItem('jwt');
+    if (!jwt) return Promise.reject(new Error('Login required'));
+    return fetch(cartApiBase + path, {
+        ...options,
+        headers: { ...options.headers, Authorization: `Bearer ${jwt}` }
+    }).then(response => {
+        if (!response.ok) throw new Error(`Cart API failed: ${response.status}`);
+        return response;
+    });
+}
+
 // User ID is now retrieved dynamically from localStorage
 // const userId = 1;
 
 async function fetchCartByUserId(userId) {
-    const response = await fetch(`http://localhost:8083/api/cart/${userId}`);
+    const response = await cartFetch(`/api/cart/${userId}`);
     const cart = await response.json();
     return cart;
 }
@@ -72,6 +86,7 @@ async function changeQuantity(itemId, delta) {
     const cart = await fetchCartByUserId(userId);
     const cartItems = cart.items || [];
     const alreadyInCart = cartItems.find(item => item.id === itemId);
+    if (!alreadyInCart) return;
     const newQuantity = alreadyInCart.quantity + delta;
 
     if(newQuantity<1){
@@ -85,7 +100,7 @@ async function changeQuantity(itemId, delta) {
         product: alreadyInCart.product,
         cart: { id: cart.id }
     }
-    await fetch(`http://localhost:8083/api/cart-items/update/${alreadyInCart.id}`, {
+    await cartFetch(`/api/cart-items/update/${alreadyInCart.id}`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json"
@@ -119,7 +134,7 @@ async function addToCart(productId) {
             product: alreadyInCart.product,
             cart: { id: cart.id }
         }
-        await fetch(`http://localhost:8083/api/cart-items/update/${alreadyInCart.id}`, {
+        await cartFetch(`/api/cart-items/update/${alreadyInCart.id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -128,7 +143,7 @@ async function addToCart(productId) {
         });
     } else {
         try {
-            await fetch(`http://localhost:8083/api/cart/add/${userId}?productId=${productId}&quantity=1`, {
+            await cartFetch(`/api/cart/add/${userId}?productId=${productId}&quantity=1`, {
                 method: "POST"
             });
 
@@ -143,7 +158,7 @@ async function addToCart(productId) {
 
 async function removeFromCart(itemId) {
     try {
-        await fetch(`http://localhost:8083/api/cart/remove/${itemId}`, {
+        await cartFetch(`/api/cart/remove/${itemId}`, {
             method: "DELETE"
         });
         loadCart();
