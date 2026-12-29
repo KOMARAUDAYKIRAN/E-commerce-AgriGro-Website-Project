@@ -288,7 +288,7 @@
       >
         <img src="./js/assets/left-arrow.png" alt="Back" class="back-icon" />
       </a>
-    <a class="cart" href="cart.html">
+    <a class="cart" href="Cart.html">
       <i class="fa-solid fa-cart-shopping"></i>
       <span class="cart-badge">0</span>
     </a>
@@ -297,7 +297,8 @@
   </header>
 
   <main>
-    <h2>Zero-Waste Produce Deals</h2>
+    <h2>Zero-Waste Produce Examples</h2>
+    <p>These are illustrative listings, not live inventory. <a href="product-catalog.html">Browse the live product catalog</a> to order available products.</p>
 
     <div class="filter-bar">
       <input type="text" id="searchBox" placeholder="Search produce..." />
@@ -404,17 +405,13 @@
         </div>
         <div class="card-footer">
           <span class="price">${product.price}</span>
-          <button class="add-cart">Add to Cart</button>
+          <a class="add-cart" href="product-catalog.html">Browse live catalog</a>
         </div>
       `;
 
         list.appendChild(card);
 
-        // ✅ Add to Cart Button Click Event
-        const button = card.querySelector(".add-cart");
-        button.addEventListener("click", () => {
-          showPopup(`${product.name} added to cart!`);
-        });
+
       });
     }
 
@@ -437,10 +434,9 @@
   </script>
 
   <script src="darkMode.js"></script>
-  <script src="js/Cart.js"></script>
   <!-- Scroll to Top Button -->
 <button id="scrollToTopBtn" title="Go to top">↑</button>
-<script src="script.js"></script>
+<script src="js/script.js"></script>
 </body>
 
 </html>

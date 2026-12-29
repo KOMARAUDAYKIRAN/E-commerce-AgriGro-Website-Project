@@ -4,3 +4,13 @@ Logs/application.log
 /workspace.xml
 /.idea/
 node_modules/
+
+# Local configuration, compiled artifacts and secrets
+.env
+.env.*
+!.env.example
+**/target/
+**/build/
+**/Logs/
+*.pem
+*.key

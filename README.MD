@@ -1,155 +1,58 @@
-# AgriBazaar
+# AgriBazaar / AgriGro
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Build](https://img.shields.io/badge/Build-Passing-brightgreen.svg)]()
-[![Tech Stack](https://img.shields.io/badge/Backend-Java%20(Spring%20Boot)-blue.svg)]()
-[![Frontend](https://img.shields.io/badge/Frontend-HTML%2C%20CSS%2C%20JS-yellow.svg)]()
-[![Database](https://img.shields.io/badge/Database-MySQL%20%7C%20PostgreSQL-orange.svg)]()
-[![Server](https://img.shields.io/badge/Server-Apache%20Tomcat-lightgrey.svg)]()
+An open-source agricultural marketplace built with Java 21, Spring Boot, MySQL, plain HTML/CSS/JavaScript and a React administration dashboard.
 
----
+[![Backend build and tests](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/backend-build.yml/badge.svg)](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/backend-build.yml)
+[![Frontend checks](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/order-frontend.yml/badge.svg)](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/order-frontend.yml)
+[![Deployment smoke test](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/deployment-smoke.yml/badge.svg)](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/deployment-smoke.yml)
 
-## Table of Contents
+## What works
 
-1. [Project Overview](#project-overview)
-2. [Features](#features)
-3. [Tech Stack](#tech-stack)
-4. [Prerequisites](#prerequisites)
-5. [Java Technologies Used](#java-technologies-used)
-6. [Installation & Setup](#installation--setup)
-7. [Functionality Overview](#functionality-overview)
-8. [Project Structure](#project-structure)
-9. [Contribution Guidelines](#contribution-guidelines)
-10. [License](#license)
-11. [Contact & Acknowledgements](#contact--acknowledgements)
+- Public product catalog; buyer registration and JWT login.
+- Authenticated cart, transactional checkout, order history and fulfillment tracking.
+- Admin product and account management and order fulfillment.
+- Farmer-owned inventory, future-harvest reservations and auctions.
+- Validated raster image uploads and recorded auction winners.
 
----
+**Payments are not implemented.** Orders remain unpaid; reservations and winning bids are not paid orders. Zero-waste examples, community, agricultural news and market-price content are illustrative/independent pages, not verified live commerce or market data. No automated tax, shipping or refund integration is included.
 
-## Project Overview
+## Start a local staging instance
 
-**AgriBazaar** is a full-stack e-commerce platform designed for the agricultural sector. It connects **farmers**, **suppliers**, and **buyers**, enabling seamless transactions of seeds, fertilizers, pesticides, and farm equipment.
+Prerequisites: Docker with Compose v2.
 
-Built with **Java**, **Spring Boot**, and **MySQL/PostgreSQL**, the platform ensures a scalable, secure, and user-friendly experience across devices.
-
----
-
-## Features
-
-- User Registration and Login
-- Product Catalog with Search, Filter, and Sort Options
-- Shopping Cart and Secure Checkout
-- Payment Gateway Integration (e.g., PayPal, Stripe)
-- Order Management and Tracking
-- User Reviews and Ratings
-- Admin Dashboard for Managing Products, Orders, and Users
-
----
-
-## Tech Stack
-
-| Layer    | Technologies                                      |
-| -------- | ------------------------------------------------- |
-| Frontend | HTML, CSS, JavaScript, JSP                        |
-| Backend  | Java, Spring Framework (Spring MVC / Spring Boot) |
-| Database | MySQL / PostgreSQL                                |
-| Server   | Apache Tomcat                                     |
-| ORM      | Hibernate / JPA                                   |
-
----
-
-## Prerequisites
-
-Make sure you have the following installed:
-
-- Java 11 or above
-- Maven
-- MySQL or PostgreSQL
-- Apache Tomcat (or use embedded Spring Boot)
-- IDE like IntelliJ IDEA or VS Code
-
----
-
-## Java Technologies Used
-
-- **Spring Framework**: For back-end architecture and dependency management.
-- **Hibernate / JPA**: For object-relational mapping and database operations.
-- **JSP and Servlets**: For request handling and view rendering.
-
----
-
-## Installation & Setup
-
-### Step 1: Clone the repository
-
-```bash
-git clone https://github.com/yourusername/agribazaar.git
-cd agribazaar
+```sh
+git clone https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project.git
+cd E-commerce-AgriGro-Website-Project
+cp .env.example .env
+# Edit .env and set JWT_SECRET, MYSQL_PASSWORD and MYSQL_ROOT_PASSWORD.
+# Generate each independently with: openssl rand -hex 32
+docker compose up --build -d
 ```
 
-### Step 2: Configure the database
+- Customer marketplace: http://127.0.0.1:8080
+- Administration dashboard: http://127.0.0.1:8081
+- Database-backed readiness: http://127.0.0.1:8080/api/health
 
-Edit your `application.properties` file with your local database credentials:
+Allow several minutes on the first startup. Check `docker compose ps` and `docker compose logs backend` if readiness is not UP. There are no default user/admin credentials. Sign up a buyer account and follow the administrator provisioning instructions in [Deployment readiness](DEPLOYMENT_READINESS.md). The gateway binds to **loopback only**; it does not publish the database or backend port.
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/agribazaar
-spring.datasource.username=your_username
-spring.datasource.password=your_password
+```sh
+docker compose down
 ```
 
-### Step 3: Build and run the application
+Do not use `down -v` unless you deliberately want to erase the database and upload volumes of a disposable instance.
 
-```bash
-mvn clean install
-mvn spring-boot:run
-```
+## Existing installations and local development
 
----
+See [Deployment readiness](DEPLOYMENT_READINESS.md) for a new database, existing migrations, secrets, TLS, backups, account provisioning, smoke testing, and deployment limitations. See [manual migrations](agriBazaar-backend/manual-migrations/README.md) for schema setup. For Java/React development, use Java 21, Maven, Node 22 and MySQL 8.4. The historical Windows demo scripts and JSP pages are not the deployment path.
 
-## Functionality Overview
+## Repository
 
-- **Buyers**: Browse products, place orders, and track delivery
-- **Farmers/Suppliers**: List items, manage inventory and orders
-- **Admin**: Monitor system, manage users, products, and orders
-- **Payments**: Integrated with secure gateways like PayPal and Stripe
+- `agriBazaar-backend/`: Spring Boot REST API, JPA entities, SQL migrations, tests.
+- `agriBazzar-frontend/`: customer and farmer browser application.
+- `admin-dashboard/`: React administration UI.
+- `deploy/`: gateway/backend images and deployment smoke test.
+- `.github/workflows/`: backend, frontend and Compose checks.
 
----
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [MIT License](LICENSE).
 
-## Project Structure
-
-```
-agribazaar/
-├── src/
-│   └── main/
-│       ├── java/
-│       │   └── com/agribazaar/
-│       └── webapp/
-│           └── WEB-INF/
-│               └── jsp/
-├── resources/
-├── pom.xml
-└── README.md
-```
-
----
-
-## Contribution Guidelines
-
-Please refer to [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
-
----
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
-
----
-
-## Contact & Acknowledgements
-
-**Developer**: Uday Kiran
-**Email**: [komaraudaykiran2003@gmail.com](mailto:komaraudaykiran2003@gmail.com)  
-**LinkedIn**: [Uday Kiran Komara](https://www.linkedin.com/in/udaykirankomara)
-
-Special thanks to open-source communities, mentors, and contributors supporting this project and similar initiatives.
-
----
+Maintainer: Uday Kiran — [GitHub](https://github.com/KOMARAUDAYKIRAN).

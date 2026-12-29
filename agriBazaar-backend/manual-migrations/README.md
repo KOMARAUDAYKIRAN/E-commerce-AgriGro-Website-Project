@@ -1,5 +1,7 @@
 # Checkout and order management migrations
 
+**Brand-new, empty MySQL 8.4 database:** apply `000-fresh-schema.sql` once. It already includes changes 001–003; do not apply those again. The Compose setup initializes this baseline automatically on a new volume. Existing databases must never run 000.
+
 Before deploying this version to an existing MySQL database, back up the database
 and apply unapplied migrations in order to the same database used by the backend:
 

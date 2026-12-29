@@ -29,9 +29,11 @@ public class SecurityConfig {
             .cors(cors -> {})
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/login", "/api/signup").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/login", "/api/signup").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/health").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/products/**").permitAll()
-                .requestMatchers("/uploads/**").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/uploads/**").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.HEAD, "/uploads/**").permitAll()
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().authenticated()
             )

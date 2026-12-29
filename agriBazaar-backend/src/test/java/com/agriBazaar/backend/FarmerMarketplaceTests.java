@@ -109,6 +109,9 @@ class FarmerMarketplaceTests {
         assertTrue(url.matches("/uploads/[0-9a-f-]{36}\\.png"));
         assertTrue(Files.isRegularFile(UPLOADS.resolve(url.substring("/uploads/".length()))));
         mvc.perform(get(url)).andExpect(status().isOk()).andExpect(content().contentType(MediaType.IMAGE_PNG));
+        Files.writeString(UPLOADS.resolve("legacy.html"), "<html>not an image</html>");
+        try { mvc.perform(get("/uploads/legacy.html")).andExpect(status().isNotFound()); }
+        finally { Files.deleteIfExists(UPLOADS.resolve("legacy.html")); }
     }
 
     @Test
