@@ -50,7 +50,7 @@ class AdminIngressTests {
         String token = json.readTree(response.getContentAsString()).get("jwt").asText();
         mvc.perform(get("http://"+ADMIN+"/api/orders/admin/session").header("Authorization","Bearer "+token))
                 .andExpect(status().isOk());
-        mvc.perform(get("http://"+CUSTOMER+"/api/users").header("Authorization","Bearer "+token")
+        mvc.perform(get("http://"+CUSTOMER+"/api/users").header("Authorization","Bearer "+token)
                 .header("X-Forwarded-Host",ADMIN).header("Forwarded","host="+ADMIN))
                 .andExpect(status().isForbidden());
         mvc.perform(get("http://"+CUSTOMER+"/api/orders/admin/session").header("Authorization","Bearer "+token))
