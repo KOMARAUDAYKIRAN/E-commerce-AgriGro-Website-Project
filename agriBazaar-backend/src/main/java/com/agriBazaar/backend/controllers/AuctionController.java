@@ -10,7 +10,8 @@ import com.agriBazaar.backend.services.AuctionService;
 import com.agriBazaar.backend.services.BidService;
 import com.zaxxer.hikari.util.UtilityElf;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -41,7 +42,8 @@ public class AuctionController {
     public Auction createAuction(@RequestParam("title") String title,
                                  @RequestParam("startingPrice") double initialValue,
                                  @RequestParam("imageFile")MultipartFile imageFile,
-                                 @RequestParam("userId" )Long userId) throws IOException {
+                                 @RequestParam("userId" )Long userId, Authentication authentication) throws IOException {
+        requireOwner(userId, authentication);
         User user=userRepository.findById(userId).orElse(null);
         String fileName=System.currentTimeMillis()+"-"+imageFile.getOriginalFilename();
         Path path= Paths.get("uploads/",fileName);
@@ -59,8 +61,9 @@ public class AuctionController {
     }
 
     @PostMapping("/bid/{id}")
-    public Bid placeBid(@PathVariable Long id, @RequestBody Map<String,Object> payload){
+    public Bid placeBid(@PathVariable Long id, @RequestBody Map<String,Object> payload, Authentication authentication){
         Long userId=Long.parseLong(payload.get("userId").toString());
+        requireOwner(userId, authentication);
         double amount=Double.parseDouble(payload.get("bidAmount").toString());
 
         User user=userRepository.findById(userId)
@@ -69,7 +72,13 @@ public class AuctionController {
     }
 
     @GetMapping("/auctions/won/{userId}")
-    public List<Auction> getWonAuction(@PathVariable Long userId){
+    public List<Auction> getWonAuction(@PathVariable Long userId, Authentication authentication){
+        requireOwner(userId, authentication);
         return auctionRepository.findByWinnerIdAndStatus(userId,"WON");
+    }
+    private void requireOwner(Long userId, Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof User actor)
+                || !actor.getId().equals(userId))
+            throw new AccessDeniedException("Auction user access denied");
     }
 }
