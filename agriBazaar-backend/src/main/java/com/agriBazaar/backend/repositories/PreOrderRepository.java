@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface PreOrderRepository extends JpaRepository<PreOrder,Long> {
+    List<PreOrder> findByBuyerIdOrderByIdDesc(Long buyerId);
     long countByProduct_Id(Long productId);
 
     void deleteByProduct_IdAndBuyer_Id(Long productId, Long buyerId);

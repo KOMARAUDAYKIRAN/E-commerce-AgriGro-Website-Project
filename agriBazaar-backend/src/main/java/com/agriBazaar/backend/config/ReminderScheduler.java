@@ -19,17 +19,19 @@ public class ReminderScheduler {
 
     @Scheduled(cron = "0 20 18 * * ?",zone = "Asia/Kolkata")
     public void sendHarvestReminders(){
-        LocalDate tomorrow=LocalDate.now().plusDays(1);
+        LocalDate tomorrow=LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")).plusDays(1);
 
         List<PreOrder> preOrders=preOrderRepository.findByProduct_ExpectedHarvestDate(tomorrow);
 
         for(PreOrder preOrder:preOrders){
             if(preOrder.getBuyer()!=null && preOrder.getBuyer().getEmail()!=null){
-                emailServices.sendReminder(
+                try { emailServices.sendReminder(
                         preOrder.getBuyer().getEmail(),
                         preOrder.getProduct().getName(),
                         preOrder.getProduct().getExpectedHarvestDate().toString()
-                );
+                ); } catch (RuntimeException ex) {
+                    org.slf4j.LoggerFactory.getLogger(ReminderScheduler.class).warn("Harvest reminder failed: {}",ex.getClass().getSimpleName());
+                }
             }
         }
     }

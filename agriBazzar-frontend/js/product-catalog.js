@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
       image.loading = 'lazy';
       const imageUrl = item.imageUrl || item.imageURL;
       if (typeof imageUrl === 'string' && /^(https?:\/\/|\/)/i.test(imageUrl)) {
-        image.src = imageUrl;
+        image.src = imageUrl.startsWith('/') && !imageUrl.startsWith('//') ? apiBase + imageUrl : imageUrl;
       } else {
         image.classList.add('product-image-placeholder');
         image.alt = '';
@@ -96,7 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const add = document.createElement('button');
         add.type = 'button';
         add.className = 'catalog-add-button';
-        add.textContent = 'Add to Cart';
+        add.textContent = Number(item.stock) > 0 ? 'Add to Cart' : 'Out of stock';
+        add.disabled = Number(item.stock) <= 0;
         add.setAttribute('aria-label', 'Add ' + String(item.name || 'product') + ' to cart');
         add.addEventListener('click', () => addProductToCart(item, add));
         info.append(add);
@@ -115,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })
     .then(data => {
       if (!Array.isArray(data)) throw new Error('Unexpected product response');
-      products = data;
+      products = data.filter(item => !item.expectedHarvestDate);
       render();
     })
     .catch(error => {

@@ -35,6 +35,7 @@ public class CartService {
         Cart cart = getOrCreateCart(userId);
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+        if (product.getExpectedHarvestDate()!=null) throw new ResponseStatusException(HttpStatus.CONFLICT,"Use preorder for harvest listings");
         CartItem cartItem = new CartItem();
         cartItem.setCart(cart);
         cartItem.setProduct(product);

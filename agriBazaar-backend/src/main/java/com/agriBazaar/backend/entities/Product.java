@@ -40,7 +40,7 @@ public class Product {
 
     @ManyToOne
     @JoinColumn(name = "farmer_id")
-    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"password", "orders", "cart", "authorities"})
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"password", "orders", "cart", "authorities", "email"})
     private User farmer;
 
 }
