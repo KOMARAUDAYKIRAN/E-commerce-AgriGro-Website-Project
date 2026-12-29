@@ -49,7 +49,7 @@
         <li class="nav-item"><a class="nav-link" href="#categories">Our Products</a></li>
         <li class="nav-item"><a class="nav-link" href="#howItWorks">How It Works</a></li>
         <li class="nav-item"><a class="nav-link" href="zero-waste.html">Zero‑Waste Corner</a></li>
-        <li class="nav-item"><a class="nav-link" href="#community">Community</a></li>
+        <li class="nav-item"><a class="nav-link" href="community.html">Community</a></li>
         <li class="nav-item"><a class="nav-link" href="#news">Agri News</a></li>
         <li class="nav-item"><a class="nav-link" href="market-prices.html">Market Prices</a></li>
         <li class="nav-item d-none" id="preorderLi">
@@ -125,7 +125,7 @@
         <div class="p-4 border rounded h-100 shadow-sm">
           <i class="bi bi-truck display-5 text-success mb-3"></i>
           <h5>Secure Delivery</h5>
-          <p>Transact safely and receive timely deliveries across India.</p>
+          <p>Review product details and available ordering options.</p>
         </div>
       </div>
     </div>
@@ -166,7 +166,7 @@
     <div class="row">
       <div class="col-md-4">
         <h5 class="text-white">AgriBazaar</h5>
-        <p>India's trusted agri marketplace connecting farmers, suppliers & buyers.</p>
+        <p>Explore agricultural products, farming resources, and community features.</p>
       </div>
       <div class="col-md-4">
         <h6 class="text-white">Quick Links</h6>
@@ -174,16 +174,16 @@
           <li><a href="#categories">Products</a></li>
           <li><a href="zero-waste.html">Zero-Waste</a></li>
           <li><a href="#community">Community</a></li>
-          <li><a href="#support">Support</a></li>
+          <li><a href="https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/issues">Support</a></li>
         </ul>
       </div>
       <div class="col-md-4">
         <h6 class="text-white" id="support">Contact</h6>
-        <p>Email: support@agribazaar.com<br/>Phone: +91-1800-123‑4657</p>
+        <p>For project support, please use the GitHub issue tracker.</p>
       </div>
     </div>
     <hr class="border-secondary mt-4" />
-    <p class="text-center mb-0">&copy; 2025 AgriBazaar. All rights reserved.</p>
+    <p class="text-center mb-0">&copy; 2026 AgriBazaar. Open-source project.</p>
   </div>
 </footer>
 
@@ -193,11 +193,12 @@
   // --- Authentication & Navbar Logic ---
   function updateAuthStatus() {
     const userId = localStorage.getItem("userId");
+    const jwt = localStorage.getItem("jwt");
     const authButton = document.getElementById("authButton");
     const addAuctionLi = document.getElementById("addAuctionLi");
     const preorderLi = document.getElementById("preorderLi");
 
-    if (userId) {
+    if (userId && jwt) {
       authButton.textContent = "Logout";
       authButton.classList.remove("btn-success");
       authButton.classList.add("btn-danger");
@@ -215,8 +216,9 @@
   document.getElementById("authButton").addEventListener("click", function (e) {
     e.preventDefault();
     const userId = localStorage.getItem("userId");
-    if (userId) {
-      localStorage.removeItem("userId");
+    const jwt = localStorage.getItem("jwt");
+    if (userId && jwt) {
+      ["userId", "jwt", "username", "userEmail"].forEach(key => localStorage.removeItem(key));
       alert("Logged out successfully!");
       updateAuthStatus();
       window.location.href = "index.html";
