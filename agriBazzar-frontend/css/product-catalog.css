@@ -238,3 +238,6 @@ footer { background:#103f2c; }
 
 .product-name,.product-description,.catalog-actions{overflow-wrap:anywhere}.catalog-add-button{min-height:44px}.catalog-add-button:disabled{cursor:not-allowed}
 @media(max-width:420px){.catalog-actions{justify-content:flex-start;gap:.6rem;padding-inline:1rem}.catalog-actions a{padding:.65rem .8rem}.banner-content{padding:1rem}.page-header h1{font-size:2rem}.product-grid{gap:1rem}}
+
+.product-card .product-image-placeholder{display:grid;place-items:center;width:100%;font-size:5rem;background:radial-gradient(circle,#fffef4 0 32%,transparent 33%),linear-gradient(130deg,#e2f1df,#badcc8)}
+.product-card:nth-child(even) .product-image-placeholder{background:radial-gradient(circle,#fffef4 0 32%,transparent 33%),linear-gradient(130deg,#fcf2cf,#f4daae)}
