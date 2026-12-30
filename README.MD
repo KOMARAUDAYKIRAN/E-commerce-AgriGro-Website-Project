@@ -11,7 +11,7 @@ An open-source agricultural marketplace connecting buyers with farmers through a
 
 **Deployment status:** tested staging and public-hosting candidate. A persistent, publicly accessible full-stack deployment has not yet been verified; the local URLs below are not a live public service.
 
-The [project showcase source](docs/index.html) is a static project overview for GitHub Pages. It does not connect to the marketplace API or provide a working checkout.
+The [live project showcase](https://komaraudaykiran.github.io/E-commerce-AgriGro-Website-Project/) is a static project overview on GitHub Pages. It does not connect to the marketplace API or provide a working checkout.
 
 ## Features
 
@@ -72,6 +72,8 @@ For development outside Docker, use Java 21, Maven, Node 22 and MySQL 8.4. Confi
 [GitHub Actions](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions) verifies builds, frontend checks, real MySQL staging, Chromium desktop/mobile workflows and isolated HTTPS/backup recovery. CI does not create a public hosting service. Browser and deployment exercises create disposable test accounts and data; never run them against a real customer database.
 
 ## Public deployment
+
+For managed Railway staging, see [Railway deployment](RAILWAY_DEPLOYMENT.md). The admin port is private by default.
 
 Use [PUBLIC_LAUNCH.md](PUBLIC_LAUNCH.md) to plan a public deployment on an authorized Docker host. The optional overlay includes verified-hostname TLS, private API/DB ports, admin network/hostname restrictions, configuration preflight and guarded data recovery. Hosting, DNS, real certificate validation, monitoring, security reviews and operational approval are separate launch steps. No hosted link or payment service is claimed until verified.
 
