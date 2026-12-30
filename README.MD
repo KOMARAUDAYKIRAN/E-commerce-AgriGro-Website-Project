@@ -9,7 +9,7 @@ An open-source agricultural marketplace connecting buyers with farmers through a
 [![Public HTTPS and recovery drill](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/public-launch.yml/badge.svg)](https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/actions/workflows/public-launch.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**Deployment status:** tested staging and public-hosting candidate. A persistent, publicly accessible full-stack deployment has not yet been verified; the local URLs below are not a live public service.
+**Deployment status:** [live Railway marketplace](https://gateway-production-c1e0e57f.up.railway.app/) — public staging website with Spring Boot API, persistent MySQL database and image storage. [Health endpoint](https://gateway-production-c1e0e57f.up.railway.app/api/health) verifies database-backed readiness. The administration listener remains private; payment processing, live SMTP and production monitoring are not implemented or verified.
 
 The [live project showcase](https://komaraudaykiran.github.io/E-commerce-AgriGro-Website-Project/) is a static project overview on GitHub Pages. It does not connect to the marketplace API or provide a working checkout.
 
@@ -75,7 +75,7 @@ For development outside Docker, use Java 21, Maven, Node 22 and MySQL 8.4. Confi
 
 For managed Railway staging, see [Railway deployment](RAILWAY_DEPLOYMENT.md). The admin port is private by default.
 
-Use [PUBLIC_LAUNCH.md](PUBLIC_LAUNCH.md) to plan a public deployment on an authorized Docker host. The optional overlay includes verified-hostname TLS, private API/DB ports, admin network/hostname restrictions, configuration preflight and guarded data recovery. Hosting, DNS, real certificate validation, monitoring, security reviews and operational approval are separate launch steps. No hosted link or payment service is claimed until verified.
+Use [PUBLIC_LAUNCH.md](PUBLIC_LAUNCH.md) to plan a public deployment on an authorized Docker host. The optional overlay includes verified-hostname TLS, private API/DB ports, admin network/hostname restrictions, configuration preflight and guarded data recovery. Hosting, DNS, real certificate validation, monitoring, security reviews and operational approval are separate launch steps. The Railway staging link above has been verified; it does not imply payment processing or a production commerce launch.
 
 - [Deployment readiness and operational security](DEPLOYMENT_READINESS.md)
 - [Database schema and migrations](agriBazaar-backend/manual-migrations/README.md)
