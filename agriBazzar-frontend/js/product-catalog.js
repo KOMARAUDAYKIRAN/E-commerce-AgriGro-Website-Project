@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const item of filtered) {
       const card = document.createElement('article');
       card.className = 'product-card';
-      const image = document.createElement('img');
+      let image = document.createElement('img');
       image.className = 'product-image';
       image.alt = item.name ? String(item.name) : 'Agricultural product';
       image.loading = 'lazy';
@@ -79,8 +79,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (typeof imageUrl === 'string' && /^(https?:\/\/|\/)/i.test(imageUrl)) {
         image.src = imageUrl.startsWith('/') && !imageUrl.startsWith('//') ? apiBase + imageUrl : imageUrl;
       } else {
-        image.classList.add('product-image-placeholder');
-        image.alt = '';
+        image = document.createElement('div');
+        image.className = 'product-image product-image-placeholder';
+        image.setAttribute('aria-hidden','true');
+        const symbols = [
+          [/tomatoes/i,'🍅'], [/carrots/i,'🥕'], [/okra/i,'🌱'], [/coriander/i,'🌿'],
+          [/compost/i,'🪴'], [/neem/i,'🍃'], [/trowel/i,'🧑‍🌾'], [/watering/i,'💧']
+        ];
+        image.textContent = symbols.find(([pattern]) => pattern.test(item.name))?.[1] || '🌾';
       }
       const info = document.createElement('div');
       info.className = 'product-info';

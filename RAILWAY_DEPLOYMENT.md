@@ -15,3 +15,8 @@ Fresh installations only: the MySQL image runs the reviewed baseline SQL once, o
 The admin listener on 8081 remains private: set ADMIN_HOST and APP_ADMIN_REQUIRED_HOST to the same reserved hostname and arrange a separately reviewed trusted access path, first-admin provisioning and host restrictions before exposing it. The public customer gateway overwrites the upstream host, so ADMIN tokens/sign-ins cannot use the customer API. Do not create a public admin domain without an appropriate ingress/security design. Gateway rate limiting is shared by direct edge-proxy peers until trusted-client handling is reviewed.
 
 Railway services and persistent volumes can incur recurring resource costs. Review plan limits, billing caps and backup availability. Configure monitoring and backups separately; the local Compose backup utility is not a Railway volume backup. Verify public HTTPS, database readiness, auth and catalog in a disposable staging workflow. Payments, SMTP delivery, admin ingress and production-grade operational controls are not implied by a public customer URL.
+
+
+## Optional demo inventory
+
+Only on an isolated demo with a single backend replica and an empty catalog, set AGRIGRO_DEMO_CATALOG=true on the backend for one startup. Verify eight [Demo] products at /api/products, then unset the flag. The transactional initializer skips non-empty catalogs and never creates users. Samples have illustrative INR prices and stock, with no shipping or money collection. Remove all samples before enabling real sales. The flag defaults to off.
