@@ -11,6 +11,8 @@ An open-source agricultural marketplace connecting buyers with farmers through a
 
 **Deployment status:** tested staging and public-hosting candidate. A persistent, publicly accessible full-stack deployment has not yet been verified; the local URLs below are not a live public service.
 
+The [project showcase source](docs/index.html) is a static project overview for GitHub Pages. It does not connect to the marketplace API or provide a working checkout.
+
 ## Features
 
 | Role | Supported capabilities |
