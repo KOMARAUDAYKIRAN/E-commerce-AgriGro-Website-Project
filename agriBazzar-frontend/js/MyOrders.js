@@ -93,5 +93,23 @@
   prev.addEventListener('click', () => load(Math.max(0, page - 1)));
   next.addEventListener('click', () => load(page + 1));
   refresh.addEventListener('click', () => load(0));
+  async function showAccount() {
+    const label = document.getElementById('orders-account');
+    const token = localStorage.getItem('jwt');
+    if (!label || !token) return;
+    try {
+      const response = await fetch(base + '/api/account/me', {
+        headers: {Authorization:'Bearer ' + token}, cache:'no-store'
+      });
+      if (!response.ok || token !== localStorage.getItem('jwt')) return;
+      const account = await response.json();
+      if (!Number.isSafeInteger(account.id) || account.id < 1 || !account.username) return;
+      label.textContent = account.username + ' · Account #' + account.id + ' · ' + account.role;
+      label.hidden = false;
+    } catch {
+      // The order list remains usable if the profile cannot be loaded.
+    }
+  }
+  showAccount();
   load(0);
 })();

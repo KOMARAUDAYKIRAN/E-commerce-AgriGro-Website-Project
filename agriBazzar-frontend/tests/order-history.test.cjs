@@ -9,8 +9,9 @@ function node() {
     replaceChildren(){this.children=[];},addEventListener(name,callback){this.listeners[name]=callback;}};
 }
 const wait = () => new Promise(resolve=>setImmediate(resolve));
-function start(token, fetch) {
+function start(token, fetch, profile = false) {
   const ids = Object.fromEntries(['orders-list','orders-message','orders-pagination','orders-prev','orders-next','refresh-orders','orders-login','orders-page'].map(id=>[id,node()]));
+  if (profile) ids['orders-account'] = node();
   vm.runInNewContext(script,{window:{AGRIGRO_API_BASE_URL:'http://test'},document:{getElementById:id=>ids[id],createElement:node},localStorage:{getItem:()=>token},fetch,Intl,Date,Number,Error});
   return ids;
 }
@@ -44,4 +45,17 @@ test('server rejection does not show fake order data',async()=>{
   await wait();
   assert.equal(ids['orders-list'].children.length,0);
   assert.equal(ids['orders-login'].hidden,false);
+});
+
+test('account identity comes from the signed-in profile even with no orders',async()=>{
+  const ids = start('session',async(url,options)=>{
+    assert.equal(options.headers.Authorization,'Bearer session');
+    return {ok:true,json:async()=>url.endsWith('/api/account/me')
+      ? {id:37,username:'Garden',role:'BUYER'}
+      : {orders:[],page:0,hasNext:false,totalOrders:0}};
+  },true);
+  await wait();
+  assert.equal(ids['orders-account'].textContent,'Garden · Account #37 · BUYER');
+  assert.equal(ids['orders-account'].hidden,false);
+  assert.match(ids['orders-message'].textContent,/No orders yet/);
 });
