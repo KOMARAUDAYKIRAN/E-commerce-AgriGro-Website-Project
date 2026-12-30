@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const status = document.getElementById('catalog-status');
   const apiBase = (window.AGRIGRO_API_BASE_URL || 'http://localhost:8083').replace(/\/$/, '');
   let products = [];
+  search.value = new URLSearchParams(window.location.search).get('q')?.slice(0, 100) || '';
   const cartStatus = document.getElementById('catalog-cart-status');
   const cartLink = document.getElementById('catalog-cart-link');
   const authenticated = () => Boolean(localStorage.getItem('jwt') && /^\d+$/.test(localStorage.getItem('userId') || ''));
@@ -64,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     status.textContent = filtered.length + ' product' + (filtered.length === 1 ? '' : 's') + ' found';
     grid.replaceChildren();
     if (!filtered.length) {
-      showMessage('No matching products yet. Try another search.');
+      showMessage(products.length === 0 ? 'No products have been published yet. Check back after farmer or administrator listings are added.' : 'No matching products. Try another search.');
       return;
     }
     for (const item of filtered) {

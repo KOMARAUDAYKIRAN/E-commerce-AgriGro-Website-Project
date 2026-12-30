@@ -1,47 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>AgriBazaar | Agricultural Marketplace</title>
-  <meta name="description" content="Discover agricultural products, farming resources and marketplace features with AgriBazaar." />
-  <link rel="stylesheet" href="css/marketplace-home.css" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
-  <!-- Dark Mode CSS -->
-  <link rel="stylesheet" href="css/dark-mode.css">
-  <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    .navbar { margin-bottom: 0 !important; }
-    .navbar-brand { font-weight: bold; color: #308f49 !important; font-size: 1.5rem; }
-    .hero { height: 90vh; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1535379453347-1ffd615e2e08?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') center/cover no-repeat; color: white; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-    .hero h1 { font-size: 3rem; }
-    .hero h3 { font-size: 1.5rem; }
-    .section-title { font-weight: bold; text-align: center; margin-bottom: 2rem; font-size: 2rem; }
-    .role-card { border: 1px solid #ddd; padding: 1.5rem; border-radius: 0.75rem; transition: transform 0.2s ease; cursor: pointer; }
-    .role-card:hover { transform: translateY(-5px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-    .footer { background: #212529; color: #adb5bd; padding: 3rem 0; }
-    .footer a { color: #adb5bd; text-decoration: none; }
-    .footer a:hover { color: white; }
-    .product-card { height: 200px; background-size: cover; background-position: center; border-radius: 12px; position: relative; overflow: hidden; display: flex; align-items: end; padding: 1rem; color: white; font-weight: bold; background-blend-mode: multiply; }
-    .product-card::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.3); }
-    .product-card span { position: relative; z-index: 2; }
-    .card-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,280px), 1fr)); gap: 1.5em; }
-    .card { background: white; padding: 1.2em; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); transition: transform 0.2s; }
-    .card:hover { transform: translateY(-5px); }
-    .card h3 { margin-top: 0; font-size: 1.25rem; color: #4CAF50; }
-    .card p { font-size: 0.95em; line-height: 1.5; }
-    .btn { display: inline-block; margin-top: 1em; background: #4CAF50; color: white; padding: 0.5em 1em; border: none; border-radius: 6px; text-decoration: none; font-weight: 600; transition: background 0.3s; font-size: 0.875rem; width: auto; max-width: fit-content; }
-    .btn:hover { background: #388e3c; }
-    .btn-navbar { background: #4CAF50; color: white; padding: 0.4em 1em; border: none; border-radius: 6px; text-decoration: none; font-weight: 600; transition: background 0.3s; font-size: 0.875rem; margin-top: 5px; }
-    .btn-navbar:hover { background: #388e3c; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgriGro | Agricultural Marketplace</title>
+<meta name="description" content="Browse agricultural products, manage farm listings, reserve future harvests and participate in auctions.">
+<link rel="stylesheet" href="css/dark-mode.css">
+<link rel="stylesheet" href="css/marketplace-home.css">
 </head>
-<body>
-
+<body class="market-home">
+<a class="skip-link" href="#main">Skip to content</a>
 <nav class="market-nav" aria-label="Main navigation">
   <div class="market-nav-inner">
-    <a class="market-brand" href="landing.html">AgriBazaar</a>
+    <a class="market-brand" href="landing.html">AgriGro</a>
     <button class="market-menu-toggle" id="market-menu-toggle" type="button" aria-expanded="false" aria-controls="navbarNav">Menu</button>
     <ul class="market-nav-links" id="navbarNav">
       <li><a href="product-catalog.html">Shop</a></li>
@@ -58,166 +29,55 @@
     </ul>
   </div>
 </nav>
-
+<main id="main">
 <header class="hero">
-  <div id="home">
-    <p class="hero-kicker">GROW BETTER, TOGETHER</p>
-    <h1 class="mb-3">Everything for a thriving farm.</h1>
-    <h3 class="lead mb-4">Explore agricultural products, practical resources and opportunities to connect.</h3>
-    <a href="product-catalog.html" class="btn btn-light btn-lg">Explore Products</a>
-    <a href="#howItWorks" class="btn btn-outline-light btn-lg ms-2">How It Works</a>
+  <div id="home" class="home-wrap">
+    <p class="hero-kicker">AGRICULTURAL MARKETPLACE</p>
+    <h1>Everything for a thriving farm.</h1>
+    <p class="hero-lead">Discover farm products, explore future harvests and connect with an agricultural marketplace built for buyers and farmers.</p>
+    <div class="hero-actions">
+      <a href="product-catalog.html" class="home-button primary">Explore Products</a>
+      <a href="#howItWorks" class="home-button outline">How It Works</a>
+    </div>
+    <p class="hero-note">Open-source marketplace demo · Online payments are not available.</p>
   </div>
 </header>
-
-<section id="categories" class="py-5 bg-light">
-  <div class="container">
-    <h2 class="section-title">Explore by Category</h2>
-    <p class="text-center text-muted mb-4">Discover products and resources for every growing season.</p>
-    <div class="row g-4">
-      <div class="col-sm-6 col-md-4 col-lg-3">
-        <div class="product-card" style="background-image: url('https://kj1bcdn.b-cdn.net/media/37502/images-2020-08-14t173837140.jpeg');">
-          <span><h4>Seeds</h4></span>
-        </div>
-      </div>
-      <div class="col-sm-6 col-md-4 col-lg-3">
-        <div class="product-card" style="background-image: url('https://www.skynursery.com/wp-content/uploads/2020/08/gs_fertilizer_700w_5L9A9075.jpg');">
-          <span><h4>Fertilizers</h4></span>
-        </div>
-      </div>
-      <div class="col-sm-6 col-md-4 col-lg-3">
-        <div class="product-card" style="background-image: url('https://tse2.mm.bing.net/th/id/OIP.qmQNuRJga1UNWxhjwdakUQHaFr?rs=1&pid=ImgDetMain&o=7&rm=3');">
-          <span><h4>Pesticides</h4></span>
-        </div>
-      </div>
-      <div class="col-sm-6 col-md-4 col-lg-3">
-        <div class="product-card" style="background-image: url('https://dmcwearparts.com/wp-content/uploads/2022/01/ag-equipment-types-harvester-tractor.jpg');">
-          <span><h4>Farm Equipment</h4></span>
-        </div>
-      </div>
+<section id="categories" class="home-section">
+  <div class="home-wrap">
+    <div class="section-heading"><div><h2>Explore by category</h2><p>Search current marketplace listings by keyword.</p></div><a class="home-link" href="product-catalog.html">Browse all products →</a></div>
+    <div class="category-grid">
+      <a class="category-card" href="product-catalog.html?q=seeds"><span class="category-title">Seeds</span><span>Find seeds for your next growing season.</span><span class="category-arrow" aria-hidden="true">↗</span></a>
+      <a class="category-card" href="product-catalog.html?q=fertilizer"><span class="category-title">Fertilizers</span><span>Explore available crop nutrients.</span><span class="category-arrow" aria-hidden="true">↗</span></a>
+      <a class="category-card" href="product-catalog.html?q=equipment"><span class="category-title">Farm equipment</span><span>Search tools and agricultural equipment.</span><span class="category-arrow" aria-hidden="true">↗</span></a>
+      <a class="category-card" href="product-catalog.html?q=produce"><span class="category-title">Farm produce</span><span>Discover available agricultural produce.</span><span class="category-arrow" aria-hidden="true">↗</span></a>
     </div>
   </div>
 </section>
-
-<section id="howItWorks" class="py-5">
-  <div class="container">
-    <h2 class="section-title">How It Works</h2>
-    <div class="row g-4 text-center">
-      <div class="col-md-4">
-        <div class="p-4 border rounded h-100 shadow-sm">
-          <i class="bi bi-person-plus display-5 text-success mb-3"></i>
-          <h5>Create an Account</h5>
-          <p>Sign up and choose your role as Farmer, Supplier, or Buyer.</p>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="p-4 border rounded h-100 shadow-sm">
-          <i class="bi bi-box-seam display-5 text-success mb-3"></i>
-          <h5>Browse or List Products</h5>
-          <p>List your offerings or browse through available agri products.</p>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="p-4 border rounded h-100 shadow-sm">
-          <i class="bi bi-truck display-5 text-success mb-3"></i>
-          <h5>Secure Delivery</h5>
-          <p>Review product details and available ordering options.</p>
-        </div>
-      </div>
+<section id="howItWorks" class="home-section alt">
+  <div class="home-wrap">
+    <div class="section-heading"><div><h2>How it works</h2><p>From an account to a marketplace order.</p></div></div>
+    <div class="section-grid">
+      <article class="info-card"><h3>Create an account</h3><p>Sign up as a buyer. Farmer accounts are provisioned by the administrator.</p><a href="signup.html">Register →</a></article>
+      <article class="info-card"><h3>Discover listings</h3><p>Browse available products or explore future-harvest reservations and auctions.</p><a href="Preorder.html">Explore preorders →</a></article>
+      <article class="info-card"><h3>Manage orders</h3><p>Add available products to your cart and track unpaid orders. No online payment is collected.</p><a href="MyOrders.html">My orders →</a></article>
     </div>
   </div>
 </section>
-
-<section id="roleIntro" class="py-5 bg-light">
-  <div class="container">
-    <h2 class="section-title">Built for the Agricultural Community</h2>
-    <div class="row text-center g-4">
-      <div class="col-md-4">
-        <div class="role-card">
-          <i class="bi bi-person-badge fs-1 text-success"></i>
-          <h5 class="mt-3">Farmer</h5>
-          <p>Access quality inputs & farming support.</p>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="role-card">
-          <i class="bi bi-building fs-1 text-success"></i>
-          <h5 class="mt-3">Supplier</h5>
-          <p>List seeds, fertilizers, and tools for sale.</p>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="role-card">
-          <i class="bi bi-cart fs-1 text-success"></i>
-          <h5 class="mt-3">Buyer</h5>
-          <p>Purchase fresh produce directly from farms.</p>
-        </div>
-      </div>
+<section id="roleIntro" class="home-section">
+  <div class="home-wrap">
+    <div class="section-heading"><div><h2>Built for the agricultural community</h2><p>Tools for each supported account role.</p></div></div>
+    <div class="section-grid">
+      <article class="info-card"><h3>Buyers</h3><p>Find products, manage your cart, reserve harvests and bid in auctions.</p><a href="product-catalog.html">Shop products →</a></article>
+      <article class="info-card"><h3>Farmers</h3><p>Manage owned listings, upload product images and publish future harvests.</p><a href="FarmerProducts.html">Farmer products →</a></article>
+      <article class="info-card"><h3>Administrators</h3><p>Manage product inventory, account access and order fulfillment through the restricted dashboard.</p></article>
     </div>
   </div>
 </section>
-
-<section id="community" class="py-5">
-  <div class="container">
-    <h2 class="section-title">Connect with the Community</h2>
-    <p class="text-center mb-4">Share farming experiences, ask questions and explore community discussions.</p>
-    <div class="text-center"><a class="btn btn-success" href="community.html">Explore Community</a></div>
-  </div>
-</section>
-<section id="news" class="py-5 bg-light">
-  <div class="container">
-    <h2 class="section-title">Agricultural News & Resources</h2>
-    <p class="text-center mb-4">Visit the news section for agriculture-related updates and information.</p>
-    <div class="text-center"><a class="btn btn-success" href="news.html">Explore Agri News</a></div>
-  </div>
-</section>
-
-<footer class="footer">
-  <div class="container">
-    <div class="row">
-      <div class="col-md-4">
-        <h5 class="text-white">AgriBazaar</h5>
-        <p>Explore agricultural products, farming resources, and community features.</p>
-      </div>
-      <div class="col-md-4">
-        <h6 class="text-white">Quick Links</h6>
-        <ul class="list-unstyled">
-          <li><a href="product-catalog.html">Products</a></li>
-          <li><a href="zero-waste.html">Zero-Waste</a></li>
-          <li><a href="#community">Community</a></li>
-          <li><a href="https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/issues">Support</a></li>
-        </ul>
-      </div>
-      <div class="col-md-4">
-        <h6 class="text-white" id="support">Contact</h6>
-        <p>For project support, please use the GitHub issue tracker.</p>
-      </div>
-    </div>
-    <hr class="border-secondary mt-4" />
-    <p class="text-center mb-0">&copy; 2026 AgriBazaar. Open-source project.</p>
-  </div>
-</footer>
-
-
-
+<section id="community" class="home-section alt compact"><div class="home-wrap feature-pair"><div><h2>Community and resources</h2><p>Explore the project’s illustrative community and agricultural information pages. These are not verified live market feeds.</p></div><div class="feature-links"><a class="home-button solid" href="community.html">Explore community</a><a class="home-link" href="news.html">Agri news →</a></div></div></section>
+<section id="news" class="home-section compact"><div class="home-wrap feature-pair"><div><h2>Future harvests and auctions</h2><p>Browse reservation opportunities and auction listings. Reservations and winning bids do not collect payment.</p></div><div class="feature-links"><a class="home-button solid" href="Preorder.html">Preorders</a><a class="home-link" href="auction.html">Auctions →</a></div></div></section>
+</main>
+<footer class="footer"><div class="home-wrap footer-inner"><div><strong>AgriGro / AgriBazaar</strong><p>Open-source agricultural marketplace.</p></div><div class="footer-links"><a href="product-catalog.html">Products</a><a href="community.html">Community</a><a href="https://github.com/KOMARAUDAYKIRAN/E-commerce-AgriGro-Website-Project/issues">Project support</a><a href="https://komaraudaykiran.github.io/E-commerce-AgriGro-Website-Project/">Project information</a></div><p>© 2026 AgriGro</p></div></footer>
 <script src="js/home-nav.js"></script>
-
-<!-- Enhanced Dark Mode Script -->
 <script src="js/enhanced-dark-mode.js"></script>
-
-<script>
-  // Dark mode integration for landing page
-  document.addEventListener('DOMContentLoaded', function() {
-      if (window.watchThemeChanges) {
-          watchThemeChanges((event, themeInfo) => {
-              // Apply dark mode to Bootstrap components and custom sections
-              const cards = document.querySelectorAll('.card');
-              const sections = document.querySelectorAll('.hero, .features, .cta');
-              
-              cards.forEach(card => applyDarkModeToElement(card));
-              sections.forEach(section => applyDarkModeToElement(section));
-          });
-      }
-  });
-</script>
 </body>
 </html>
